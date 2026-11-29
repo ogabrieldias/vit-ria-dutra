@@ -1,0 +1,106 @@
+====================================================================
+           NOSSA HISTÓRIA - DADOS PARA A PÁGINA ESPECIAL
+====================================================================
+
+Preencha os campos abaixo com as informações do casal. 
+Depois é só copiar e colar tudo aqui para mim que eu coloco 
+cada detalhe no código e no design do site!
+
+--------------------------------------------------------------------
+1. QUEM SOMOS
+--------------------------------------------------------------------
+Nomes do Casal (ex: Gabriel & Vitória):
+[ PREENCHA AQUI: ]
+
+Título da Aba do Navegador (ex: Vitória & Gabriel • Uma História Só Nossa):
+[ PREENCHA AQUI: ]
+
+Mensagem de visualização no WhatsApp (ex: Uma surpresa especial feita com amor para você):
+[ PREENCHA AQUI: ]
+
+
+--------------------------------------------------------------------
+2. O INÍCIO DE TUDO (CRONÔMETRO AO VIVO)
+--------------------------------------------------------------------
+* Esse dado alimenta o contador em tempo real que mostra 
+  quantos dias, horas, minutos e segundos vocês estão juntos.
+
+Data de início (Dia / Mês / Ano):
+[ PREENCHA AQUI: ]
+
+Horário aproximado do início (ex: 19:30):
+[ PREENCHA AQUI: ]
+
+
+--------------------------------------------------------------------
+3. TRILHA SONORA (SPOTIFY)
+--------------------------------------------------------------------
+* A música que vai tocar enquanto ela navega pela página.
+  Dica: Pode ser o link comum do Spotify (ex: https://open.spotify.com/track/...)
+  ou o nome exato da música e do artista que eu mesmo pego o link pra você!
+
+Nome da Música e Artista:
+[ PREENCHA AQUI: ]
+
+Link do Spotify (se tiver):
+[ PREENCHA AQUI: ]
+
+
+--------------------------------------------------------------------
+4. NOSSA BASE (VERSÍCULO & PROPÓSITO)
+--------------------------------------------------------------------
+* O versículo ou palavra bíblica que marca a história de vocês.
+
+Referência Bíblica (ex: 1 Coríntios 13:4-7):
+[ PREENCHA AQUI: ]
+
+Texto do Versículo:
+[ PREENCHA AQUI: ]
+
+Reflexão / Mensagem pessoal sobre a fé e o propósito de vocês (Opcional):
+[ PREENCHA AQUI: ]
+
+
+--------------------------------------------------------------------
+5. GALERIA DE MOMENTOS (3 FOTOS ESPECIAIS)
+--------------------------------------------------------------------
+* A página conta com 3 cartões estilo moldura girassol.
+  Você pode separar 3 fotos especiais de vocês (Foto 1, Foto 2, Foto 3).
+
+[FOTO 01]
+- Nome ou descrição do arquivo:
+- Legenda curta do momento (ex: Nosso primeiro encontro):
+- Data aproximada do momento (ex: 14 de Junho de 2024):
+- O que essa foto representa:
+
+[FOTO 02]
+- Nome ou descrição do arquivo:
+- Legenda curta do momento (ex: Aquele dia inesquecível):
+- Data aproximada do momento (ex: 22 de Outubro de 2024):
+- O que essa foto representa:
+
+[FOTO 03]
+- Nome ou descrição do arquivo:
+- Legenda curta do momento (ex: Seu sorriso iluminando meu dia):
+- Data aproximada do momento (ex: 10 de Janeiro de 2025):
+- O que essa foto representa:
+
+
+--------------------------------------------------------------------
+6. O PEDIDO (O GRANDE MOMENTO)
+--------------------------------------------------------------------
+A pergunta do pedido (padrão: "Aceita namorar comigo?"):
+[ PREENCHA AQUI: ]
+
+Mensagem do botão de Sim (padrão: "Sim, eu aceito"):
+[ PREENCHA AQUI: ]
+
+Quem está fazendo a pergunta (para ajustar o agradecimento para 'Obrigado' ou 'Obrigada'):
+[ PREENCHA AQUI: ]
+
+
+====================================================================
+Dica: Assim que você preencher, basta colar as respostas aqui no chat!
+Se tiver os arquivos de imagem das 3 fotos, pode salvá-los na pasta "public" 
+ou me enviar os nomes deles que eu organizo tudo.
+====================================================================

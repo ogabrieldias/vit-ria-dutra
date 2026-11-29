@@ -8,9 +8,8 @@ import { GoldParticles } from "@/components/gold-particles";
 import { SITE_CONFIG } from "@/config/proposal";
 
 type Acceptance = { timestamp: Date; dateLabel: string; timeLabel: string };
-type Point = { x: number; y: number };
-
-const noReplies = ["Não", "Tem certeza?", "Pense com carinho", "Tudo bem dizer não"];
+type ButtonMotionState = { x: number; y: number; rotate: number };
+type Spark = { id: number; x: number; y: number };
 
 function formatAcceptance(date: Date): Acceptance {
   return {
@@ -34,33 +33,91 @@ export function ProposalFinale() {
   const { proposal } = SITE_CONFIG.sections;
   const noZoneRef = useRef<HTMLDivElement>(null);
   const noButtonRef = useRef<HTMLButtonElement>(null);
-  const [attempts, setAttempts] = useState(0);
-  const [noPosition, setNoPosition] = useState<Point | null>(null);
+  const [motionState, setMotionState] = useState<ButtonMotionState>({ x: 0, y: 0, rotate: 0 });
+  const [sparks, setSparks] = useState<Spark[]>([]);
   const [accepted, setAccepted] = useState<Acceptance | null>(null);
-  const [declined, setDeclined] = useState(false);
 
-  const moveNoButton = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || !noZoneRef.current || !noButtonRef.current || accepted || declined) return;
+  const dodge = (pointerX?: number, pointerY?: number) => {
+    if (!noZoneRef.current || !noButtonRef.current || accepted) return;
     const zone = noZoneRef.current.getBoundingClientRect();
     const button = noButtonRef.current.getBoundingClientRect();
-    const pointerX = event.clientX - zone.left;
-    const pointerY = event.clientY - zone.top;
-    const centerX = button.left - zone.left + button.width / 2;
-    const centerY = button.top - zone.top + button.height / 2;
-    if (Math.hypot(pointerX - centerX, pointerY - centerY) > 72) return;
 
-    const margin = 5;
-    const maxX = Math.max(margin, zone.width - button.width - margin);
-    const maxY = Math.max(margin, zone.height - button.height - margin);
-    const nextAttempt = attempts + 1;
-    const positions = [
-      { x: margin, y: margin },
-      { x: maxX, y: margin },
-      { x: margin, y: maxY },
-      { x: maxX, y: maxY },
-    ];
-    setAttempts(nextAttempt);
-    setNoPosition(positions[(nextAttempt - 1) % positions.length]);
+    const maxX = Math.max(50, (zone.width - button.width) / 2 - 20);
+    const maxY = Math.max(35, (zone.height - button.height) / 2 - 20);
+
+    let targetX = 0;
+    let targetY = 0;
+    let targetRotate = 0;
+
+    if (pointerX !== undefined && pointerY !== undefined) {
+      let dx = motionState.x - pointerX;
+      let dy = motionState.y - pointerY;
+      const len = Math.hypot(dx, dy);
+
+      if (len < 1) {
+        dx = (Math.random() - 0.5) * 2;
+        dy = (Math.random() - 0.5) * 2;
+      } else {
+        dx /= len;
+        dy /= len;
+      }
+
+      // Add a slight tangential deflection (-25deg to +25deg) for agile evasion
+      const angleOffset = (Math.random() - 0.5) * 0.9;
+      const cosA = Math.cos(angleOffset);
+      const sinA = Math.sin(angleOffset);
+      const deflectX = dx * cosA - dy * sinA;
+      const deflectY = dx * sinA + dy * cosA;
+
+      // Substantial jump distance: 170px to 280px
+      const jumpDist = 170 + Math.random() * 110;
+      targetX = motionState.x + deflectX * jumpDist;
+      targetY = motionState.y + deflectY * jumpDist;
+
+      // Wrap / ricochet if out of bounds so the user can never trap the button
+      if (targetX > maxX) {
+        targetX = -maxX + Math.random() * (maxX * 0.7);
+      } else if (targetX < -maxX) {
+        targetX = maxX - Math.random() * (maxX * 0.7);
+      }
+
+      if (targetY > maxY) {
+        targetY = -maxY + Math.random() * (maxY * 0.7);
+      } else if (targetY < -maxY) {
+        targetY = maxY - Math.random() * (maxY * 0.7);
+      }
+
+      targetRotate = (targetX - motionState.x) > 0 ? 12 : -12;
+    } else {
+      targetX = (Math.random() > 0.5 ? 1 : -1) * (maxX * (0.6 + Math.random() * 0.35));
+      targetY = (Math.random() > 0.5 ? 1 : -1) * (maxY * (0.6 + Math.random() * 0.35));
+      targetRotate = (Math.random() - 0.5) * 22;
+    }
+
+    // Spawn subtle golden spark ring at previous location
+    const sparkId = Date.now() + Math.random();
+    setSparks((prev) => [...prev.slice(-3), { id: sparkId, x: motionState.x, y: motionState.y }]);
+
+    setMotionState({
+      x: targetX,
+      y: targetY,
+      rotate: targetRotate,
+    });
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!noZoneRef.current || !noButtonRef.current || accepted) return;
+    const zone = noZoneRef.current.getBoundingClientRect();
+    const zoneCenterX = zone.left + zone.width / 2;
+    const zoneCenterY = zone.top + zone.height / 2;
+
+    const pointerX = event.clientX - zoneCenterX;
+    const pointerY = event.clientY - zoneCenterY;
+
+    // Dodge when cursor enters within 130px of button
+    if (Math.hypot(pointerX - motionState.x, pointerY - motionState.y) < 130) {
+      dodge(pointerX, pointerY);
+    }
   };
 
   const confirm = () => setAccepted(formatAcceptance(new Date()));
@@ -106,20 +163,74 @@ export function ProposalFinale() {
               <button className="accept-button" type="button" onClick={confirm}>
                 Sim, eu aceito <Heart size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
-              <div className="no-zone" ref={noZoneRef} onPointerMove={moveNoButton}>
-                <button
+              <div className="no-zone" ref={noZoneRef} onPointerMove={handlePointerMove}>
+                <AnimatePresence>
+                  {sparks.map((spark) => (
+                    <motion.span
+                      key={spark.id}
+                      className="dodge-spark"
+                      initial={{ opacity: 0.8, scale: 0.6 }}
+                      animate={{ opacity: 0, scale: 1.8, y: -12 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      style={{
+                        left: `calc(50% + ${spark.x}px)`,
+                        top: `calc(50% + ${spark.y}px)`,
+                      }}
+                    />
+                  ))}
+                </AnimatePresence>
+                <motion.button
                   ref={noButtonRef}
                   className="decline-button"
                   type="button"
-                  style={noPosition ? { left: noPosition.x, top: noPosition.y, transform: "none" } : undefined}
-                  onClick={() => setDeclined(true)}
+                  animate={
+                    reduceMotion
+                      ? { x: motionState.x, y: motionState.y }
+                      : {
+                          x: motionState.x,
+                          y: motionState.y,
+                          rotate: motionState.rotate,
+                          scale: [1, 0.93, 1.07, 1],
+                        }
+                  }
+                  transition={
+                    reduceMotion
+                      ? { duration: 0.1 }
+                      : {
+                          type: "spring",
+                          stiffness: 440,
+                          damping: 23,
+                          mass: 0.55,
+                        }
+                  }
+                  onMouseEnter={(e) => {
+                    const zone = noZoneRef.current?.getBoundingClientRect();
+                    if (zone) {
+                      const zoneCenterX = zone.left + zone.width / 2;
+                      const zoneCenterY = zone.top + zone.height / 2;
+                      dodge(e.clientX - zoneCenterX, e.clientY - zoneCenterY);
+                    } else {
+                      dodge();
+                    }
+                  }}
+                  onTouchStart={(e) => {
+                    e.preventDefault();
+                    dodge();
+                  }}
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    dodge();
+                  }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dodge();
+                  }}
                 >
-                  {noReplies[Math.min(attempts, noReplies.length - 1)]}
-                </button>
+                  Não
+                </motion.button>
               </div>
-              <p className="response-message" aria-live="polite">
-                {declined ? "Obrigada por responder com sinceridade. Seu não também é respeitado." : ""}
-              </p>
             </motion.div>
           )}
         </AnimatePresence>
