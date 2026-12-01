@@ -198,10 +198,17 @@ export function ProposalFinale() {
                     reduceMotion
                       ? { duration: 0.1 }
                       : {
-                          type: "spring",
-                          stiffness: 440,
-                          damping: 23,
-                          mass: 0.55,
+                          default: {
+                            type: "spring",
+                            stiffness: 440,
+                            damping: 23,
+                            mass: 0.55,
+                          },
+                          scale: {
+                            type: "tween",
+                            duration: 0.45,
+                            ease: "easeInOut",
+                          },
                         }
                   }
                   onMouseEnter={(e) => {
