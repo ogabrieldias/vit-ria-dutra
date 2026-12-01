@@ -123,7 +123,7 @@ export function ProposalFinale() {
   const confirm = () => setAccepted(formatAcceptance(new Date()));
 
   return (
-    <section id="alianca" className="experience-section proposal-section" aria-labelledby="proposal-heading">
+    <section id="story-alianca" className="experience-section proposal-section" aria-labelledby="proposal-heading">
       <div className="section-inner proposal-inner">
         <LiveCounter />
 
@@ -160,8 +160,9 @@ export function ProposalFinale() {
               <p className="eyebrow">{proposal.chapter}</p>
               <h2 id="proposal-heading" className="display-title proposal-title">{proposal.question}</h2>
               <p className="body-copy proposal-description">{proposal.description}</p>
+              <p className="proposal-signature">Com carinho, {proposal.questioner}</p>
               <button className="accept-button" type="button" onClick={confirm}>
-                Sim, eu aceito <Heart size={16} strokeWidth={1.5} aria-hidden="true" />
+                {proposal.buttonLabel} <Heart size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <div className="no-zone" ref={noZoneRef} onPointerMove={handlePointerMove}>
                 <AnimatePresence>

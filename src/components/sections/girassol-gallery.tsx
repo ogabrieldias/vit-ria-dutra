@@ -11,7 +11,7 @@ export function GirassolGallery() {
   const { gallery } = SITE_CONFIG.sections;
 
   return (
-    <section id="girassol" className="experience-section gallery-section" aria-labelledby="gallery-title">
+    <section id="story-girassol" className="experience-section gallery-section" aria-labelledby="gallery-title">
       <div className="section-inner gallery-inner">
         <header className="gallery-heading">
           <p className="eyebrow">{gallery.chapter}</p>
