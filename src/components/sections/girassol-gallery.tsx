@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { SITE_CONFIG } from "@/config/proposal";
+import { MusicPlayer } from "@/components/music-player";
+import { PRESENT_MUSIC, SITE_CONFIG } from "@/config/proposal";
 
 export function GirassolGallery() {
   const reduceMotion = useReducedMotion();
@@ -26,7 +27,7 @@ export function GirassolGallery() {
               type="button"
               className={`gallery-card gallery-card--${index + 1}`}
               aria-pressed={selectedPhoto === index}
-              aria-label={`${photo.caption}, ${photo.date}`}
+              aria-label={photo.caption}
               onClick={() => setSelectedPhoto(selectedPhoto === index ? null : index)}
               animate={!reduceMotion && selectedPhoto === index ? { y: -7, rotate: index === 0 ? -0.7 : 0.7 } : { y: 0, rotate: 0 }}
               whileTap={reduceMotion ? undefined : { scale: 0.97 }}
@@ -53,11 +54,11 @@ export function GirassolGallery() {
               </span>
               <span className="photo-caption">
                 <span>{photo.caption}</span>
-                <time>{photo.date}</time>
               </span>
             </motion.button>
           ))}
         </div>
+        <div className="chapter-music-slot"><MusicPlayer track={PRESENT_MUSIC.girassol} /></div>
       </div>
       <span className="section-index" aria-hidden="true">03 <span /> 04</span>
     </section>

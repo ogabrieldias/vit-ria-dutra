@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { SITE_CONFIG } from "@/config/proposal";
 import "./globals.css";
 
 const geist = Geist({
@@ -19,9 +20,20 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Uma história para nós",
-  description:
-    "Uma experiência íntima, feita de fé, lembranças e uma pergunta especial.",
+  metadataBase: new URL("https://vitoriadutra.vercel.app"),
+  title: SITE_CONFIG.browserTitle,
+  description: SITE_CONFIG.shareDescription,
+  openGraph: {
+    title: SITE_CONFIG.browserTitle,
+    description: SITE_CONFIG.shareDescription,
+    locale: "pt_BR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_CONFIG.browserTitle,
+    description: SITE_CONFIG.shareDescription,
+  },
 };
 
 export const viewport: Viewport = {

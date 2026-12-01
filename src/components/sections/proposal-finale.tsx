@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Heart } from "lucide-react";
 import { LiveCounter } from "@/components/live-counter";
 import { GoldParticles } from "@/components/gold-particles";
-import { SITE_CONFIG } from "@/config/proposal";
+import { MusicPlayer } from "@/components/music-player";
+import { PRESENT_MUSIC, SITE_CONFIG } from "@/config/proposal";
 
 type Acceptance = { timestamp: Date; dateLabel: string; timeLabel: string };
 type ButtonMotionState = { x: number; y: number; rotate: number };
@@ -160,8 +161,9 @@ export function ProposalFinale() {
               <p className="eyebrow">{proposal.chapter}</p>
               <h2 id="proposal-heading" className="display-title proposal-title">{proposal.question}</h2>
               <p className="body-copy proposal-description">{proposal.description}</p>
+              <p className="proposal-signature">Com carinho, {proposal.questioner}</p>
               <button className="accept-button" type="button" onClick={confirm}>
-                Sim, eu aceito <Heart size={16} strokeWidth={1.5} aria-hidden="true" />
+                {proposal.buttonLabel} <Heart size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <div className="no-zone" ref={noZoneRef} onPointerMove={handlePointerMove}>
                 <AnimatePresence>
@@ -198,10 +200,17 @@ export function ProposalFinale() {
                     reduceMotion
                       ? { duration: 0.1 }
                       : {
-                          type: "spring",
-                          stiffness: 440,
-                          damping: 23,
-                          mass: 0.55,
+                          default: {
+                            type: "spring",
+                            stiffness: 440,
+                            damping: 23,
+                            mass: 0.55,
+                          },
+                          scale: {
+                            type: "tween",
+                            duration: 0.45,
+                            ease: "easeInOut",
+                          },
                         }
                   }
                   onMouseEnter={(e) => {
@@ -234,6 +243,7 @@ export function ProposalFinale() {
             </motion.div>
           )}
         </AnimatePresence>
+        <div className="chapter-music-slot"><MusicPlayer track={PRESENT_MUSIC.alianca} /></div>
       </div>
       <span className="section-index" aria-hidden="true">04 <span /> 04</span>
     </section>

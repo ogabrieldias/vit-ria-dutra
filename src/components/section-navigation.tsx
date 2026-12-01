@@ -6,7 +6,7 @@ const sections = [
   { id: "buque", label: "O início" },
   { id: "devocional", label: "Nossa base" },
   { id: "girassol", label: "Sua luz" },
-  { id: "alianca", label: "O nosso sim" },
+  { id: "alianca", label: "O pedido" },
 ] as const;
 
 export function SectionNavigation() {
