@@ -9,14 +9,14 @@ cada detalhe no código e no design do site!
 --------------------------------------------------------------------
 1. QUEM SOMOS
 --------------------------------------------------------------------
-Nomes do Casal (ex: Gabriel & Vitória):
-[ PREENCHA AQUI: ]
+Nomes do Casal:
+[ Gabriel & Vitória]
 
-Título da Aba do Navegador (ex: Vitória & Gabriel • Uma História Só Nossa):
-[ PREENCHA AQUI: ]
+Título da Aba do Navegador:
+[ Vitória & Gabriel • Uma História Só Nossa]
 
-Mensagem de visualização no WhatsApp (ex: Uma surpresa especial feita com amor para você):
-[ PREENCHA AQUI: ]
+Mensagem de visualização no WhatsApp:
+[  Uma surpresa especial feita com amor para você ]
 
 
 --------------------------------------------------------------------
@@ -25,11 +25,11 @@ Mensagem de visualização no WhatsApp (ex: Uma surpresa especial feita com amor
 * Esse dado alimenta o contador em tempo real que mostra 
   quantos dias, horas, minutos e segundos vocês estão juntos.
 
-Data de início (Dia / Mês / Ano):
-[ PREENCHA AQUI: ]
+Data de início :
+[ 07/05/2026 ]
 
 Horário aproximado do início (ex: 19:30):
-[ PREENCHA AQUI: ]
+[ 21:40 ]
 
 
 --------------------------------------------------------------------
@@ -40,10 +40,10 @@ Horário aproximado do início (ex: 19:30):
   ou o nome exato da música e do artista que eu mesmo pego o link pra você!
 
 Nome da Música e Artista:
-[ PREENCHA AQUI: ]
+[ Melhor Lugar - Jorge Vercillo ]
 
 Link do Spotify (se tiver):
-[ PREENCHA AQUI: ]
+[ https://open.spotify.com/intl-pt/track/77CJZAiIEjQISrIuCbzhB9?si=b04139db6bf24adc ]
 
 
 --------------------------------------------------------------------
@@ -52,13 +52,13 @@ Link do Spotify (se tiver):
 * O versículo ou palavra bíblica que marca a história de vocês.
 
 Referência Bíblica (ex: 1 Coríntios 13:4-7):
-[ PREENCHA AQUI: ]
+[1 Coríntios 13:4-7]
 
 Texto do Versículo:
-[ PREENCHA AQUI: ]
+[ O amor é paciente, o amor é bondoso. Não inveja, não se vangloria, não se orgulha. Não maltrata, não procura seus interesses, não se ira facilmente, não guarda rancor. ]
 
 Reflexão / Mensagem pessoal sobre a fé e o propósito de vocês (Opcional):
-[ PREENCHA AQUI: ]
+[ O amor verdadeiro é uma decisão diária e prática, muito mais do que um simples sentimento passageiro ]
 
 
 --------------------------------------------------------------------
@@ -89,14 +89,14 @@ Reflexão / Mensagem pessoal sobre a fé e o propósito de vocês (Opcional):
 --------------------------------------------------------------------
 6. O PEDIDO (O GRANDE MOMENTO)
 --------------------------------------------------------------------
-A pergunta do pedido (padrão: "Aceita namorar comigo?"):
-[ PREENCHA AQUI: ]
+A pergunta do pedido:
+[ Aceita namorar comigo? ]
 
-Mensagem do botão de Sim (padrão: "Sim, eu aceito"):
-[ PREENCHA AQUI: ]
+Mensagem do botão de Sim :
+[ Sim, eu aceito ]
 
-Quem está fazendo a pergunta (para ajustar o agradecimento para 'Obrigado' ou 'Obrigada'):
-[ PREENCHA AQUI: ]
+Quem está fazendo a pergunta:
+[ Obrigado ]
 
 
 ====================================================================
