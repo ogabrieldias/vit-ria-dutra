@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { SITE_CONFIG } from "@/config/proposal";
+import { MusicPlayer } from "@/components/music-player";
+import { PRESENT_MUSIC, SITE_CONFIG } from "@/config/proposal";
 
 const sectionVariants = {
   hidden: { opacity: 0 },
@@ -22,7 +23,7 @@ export function DevocionalSection() {
   const { devotional } = SITE_CONFIG.sections;
 
   return (
-    <section id="story-devocional" className="experience-section devotional-section" aria-labelledby="devotional-title">
+    <section id="devocional" className="experience-section devotional-section" aria-labelledby="devotional-title">
       <div className="section-inner devotional-inner">
         <div className="devotional-rule" aria-hidden="true" />
         <motion.div
@@ -44,6 +45,7 @@ export function DevocionalSection() {
             <p className="body-copy devotional-reflection">{devotional.description}</p>
           </motion.div>
         </motion.div>
+        <div className="chapter-music-slot"><MusicPlayer track={PRESENT_MUSIC.devocional} /></div>
       </div>
       <span className="section-index" aria-hidden="true">02 <span /> 04</span>
     </section>

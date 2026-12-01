@@ -10,7 +10,7 @@ export function HeroBuque() {
   const { hero } = SITE_CONFIG.sections;
 
   return (
-    <section id="story-buque" className="experience-section hero-section" aria-labelledby="hero-title">
+    <section id="buque" className="experience-section hero-section" aria-labelledby="hero-title">
       <div className="section-inner hero-layout">
         <motion.div
           className="hero-copy"

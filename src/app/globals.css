@@ -189,9 +189,12 @@ button { font: inherit; }
 }
 .devotional-inner { display: grid; grid-template-columns: minmax(20px, 0.2fr) minmax(0, 720px) minmax(20px, 0.2fr); justify-content: center; }
 .devotional-copy { grid-column: 2; text-align: center; }
+.chapter-music-slot { width: min(100%, 450px); margin: 2rem auto 0; }
+.devotional-inner > .chapter-music-slot,
+.gallery-inner > .chapter-music-slot { grid-column: 1 / -1; }
 .devotional-kicker { margin: 2.4rem 0 1.15rem; color: var(--lavender-deep); font-size: 0.73rem; letter-spacing: 0.08em; }
 .verse-block { margin: 0; }
-.verse-text { margin: 0; color: var(--lavender); font-family: var(--font-editorial); font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+.verse-text { margin: 0; color: var(--lavender); font-family: var(--font-editorial); font-size: clamp(1.6rem, 3.4vw, 2.9rem); line-height: 1.24; letter-spacing: -0.02em; text-wrap: pretty; }
 .verse-reference { display: block; margin-top: 1.4rem; color: var(--champagne); font-size: 0.68rem; font-style: normal; letter-spacing: 0.15em; text-transform: uppercase; }
 .devotional-divider, .proposal-divider { display: flex; width: 100%; align-items: center; justify-content: center; margin: 2.3rem auto; }
 .devotional-divider::before, .devotional-divider::after, .proposal-divider::before, .proposal-divider::after { width: min(18vw, 110px); height: 1px; background: linear-gradient(90deg, transparent, var(--border-warm)); content: ""; }

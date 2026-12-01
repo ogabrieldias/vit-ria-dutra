@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Heart } from "lucide-react";
 import { LiveCounter } from "@/components/live-counter";
 import { GoldParticles } from "@/components/gold-particles";
-import { SITE_CONFIG } from "@/config/proposal";
+import { MusicPlayer } from "@/components/music-player";
+import { PRESENT_MUSIC, SITE_CONFIG } from "@/config/proposal";
 
 type Acceptance = { timestamp: Date; dateLabel: string; timeLabel: string };
 type ButtonMotionState = { x: number; y: number; rotate: number };
@@ -123,7 +124,7 @@ export function ProposalFinale() {
   const confirm = () => setAccepted(formatAcceptance(new Date()));
 
   return (
-    <section id="story-alianca" className="experience-section proposal-section" aria-labelledby="proposal-heading">
+    <section id="alianca" className="experience-section proposal-section" aria-labelledby="proposal-heading">
       <div className="section-inner proposal-inner">
         <LiveCounter />
 
@@ -242,6 +243,7 @@ export function ProposalFinale() {
             </motion.div>
           )}
         </AnimatePresence>
+        <div className="chapter-music-slot"><MusicPlayer track={PRESENT_MUSIC.alianca} /></div>
       </div>
       <span className="section-index" aria-hidden="true">04 <span /> 04</span>
     </section>

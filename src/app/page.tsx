@@ -9,7 +9,7 @@ export default function Home() {
   return (
     <HashMusicExperience>
       <>
-        <a className="skip-link" href="#story-buque">Pular para o conteúdo</a>
+        <a className="skip-link" href="#buque">Pular para o conteúdo</a>
         <SectionNavigation />
         <main className="experience-main">
           <HeroBuque />

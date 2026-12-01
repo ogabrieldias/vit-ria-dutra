@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 
 const sections = [
-  { id: "story-buque", label: "O início" },
-  { id: "story-devocional", label: "Nossa base" },
-  { id: "story-girassol", label: "Sua luz" },
-  { id: "story-alianca", label: "O nosso sim" },
+  { id: "buque", label: "O início" },
+  { id: "devocional", label: "Nossa base" },
+  { id: "girassol", label: "Sua luz" },
+  { id: "alianca", label: "O pedido" },
 ] as const;
 
 export function SectionNavigation() {
