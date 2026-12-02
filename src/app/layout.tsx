@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { SITE_CONFIG } from "@/config/proposal";
 import "./globals.css";
 
 const geist = Geist({
@@ -19,9 +20,14 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Uma história para nós",
-  description:
-    "Uma experiência íntima, feita de fé, lembranças e uma pergunta especial.",
+  title: SITE_CONFIG.pageTitle,
+  description: SITE_CONFIG.pageDescription,
+  openGraph: {
+    title: SITE_CONFIG.pageTitle,
+    description: SITE_CONFIG.pageDescription,
+    locale: "pt_BR",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {

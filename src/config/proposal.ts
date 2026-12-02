@@ -1,73 +1,127 @@
+export type ChapterId = "buque" | "devocional" | "girassol" | "alianca";
+
+export const CHAPTER_IDS: readonly ChapterId[] = [
+  "buque",
+  "devocional",
+  "girassol",
+  "alianca",
+];
+
 export type ProposalPhoto = {
   src: string;
   alt: string;
   caption: string;
-  date: string;
+  date?: string;
+  objectPosition?: string;
+};
+
+export type ChapterMusic = {
+  title: string;
+  artist: string;
+  embedUrl: string;
 };
 
 type SiteSectionCopy = {
+  id: ChapterId;
   chapter: string;
+  present: string;
   title: string;
   description: string;
+  music: ChapterMusic;
 };
 
 export const SITE_CONFIG = {
-  coupleNames: "Pendente de configuração",
-  startDate: null as string | null,
-  spotifyEmbedUrl: null as string | null,
+  coupleNames: "Gabriel & Vitória",
+  pageTitle: "Vitória & Gabriel • Uma História Só Nossa",
+  pageDescription: "Uma surpresa especial feita com amor para você",
+  startDate: "2026-05-07T21:40:00-03:00",
   verse: {
-    reference: "Referência pendente de configuração",
-    text: "Versículo pendente de configuração.",
+    reference: "Eclesiastes 4:9-12",
+    text: "É melhor serem dois do que um, porque maior é a recompensa do trabalho de duas pessoas. Se caírem, um levantará o outro. Mas pobre do homem que cai e não tem quem o levante! Além do mais, se dois dormirem juntos, vão manter‑se aquecidos. Como, porém, manter‑se aquecido sozinho? Um homem sozinho pode ser vencido, mas dois conseguem defender‑se. Um cordão de três dobras não se rompe com facilidade.",
   },
   photos: [
     {
-      src: "",
-      alt: "Fotografia pendente de configuração",
-      caption: "Legenda pendente",
-      date: "Data pendente",
+      src: "/foto1.jpeg",
+      alt: "Gabriel e Vitória abraçados em frente ao espelho",
+      caption: "Onde tudo se encontra",
+      objectPosition: "50% 28%",
     },
     {
-      src: "",
-      alt: "Fotografia pendente de configuração",
-      caption: "Legenda pendente",
-      date: "Data pendente",
+      src: "/foto2.jpeg",
+      alt: "Gabriel e Vitória sorrindo juntos à noite",
+      caption: "O brilho do seu sorriso",
+      objectPosition: "50% 25%",
     },
     {
-      src: "",
-      alt: "Fotografia pendente de configuração",
-      caption: "Legenda pendente",
-      date: "Data pendente",
+      src: "/foto3.jpeg",
+      alt: "Gabriel dando um beijo carinhoso no rosto de Vitória",
+      caption: "Nosso jeito simples de ser",
+      objectPosition: "50% 24%",
     },
   ] satisfies readonly [ProposalPhoto, ProposalPhoto, ProposalPhoto],
   sections: {
     hero: {
-      chapter: "CAPÍTULO 01 • O INÍCIO",
+      id: "buque",
+      chapter: "CAPÍTULO 01 • BUQUÊ",
+      present: "Buquê",
       title: "Uma história para ler devagar",
       description:
-        "Antes de continuar, escolha uma música para nos acompanhar. A trilha sonora deixa este momento ainda mais nosso.",
+        "Cada detalhe foi pensado para você. Dê o play na nossa música e guarde com carinho o começo deste momento.",
+      music: {
+        title: "Pra Sempre Com Você",
+        artist: "Jorge & Mateus",
+        embedUrl:
+          "https://open.spotify.com/embed/track/2KGv51jgAz8OTjNPyRryfq?utm_source=generator&theme=0",
+      },
     },
     devotional: {
-      chapter: "CAPÍTULO 02 • NOSSA BASE",
+      id: "devocional",
+      chapter: "CAPÍTULO 02 • DEVOCIONAL",
+      present: "Devocional",
       title: "Uma caminhada com propósito",
       description:
-        "Que a nossa história seja construída com fé, oração, respeito e propósito — um passo de cada vez, com o coração aberto para o que podemos viver juntos.",
+        "O amor verdadeiro é uma decisão diária e prática, muito mais do que um simples sentimento passageiro.",
+      music: {
+        title: "Ela Une Todas as Coisas",
+        artist: "Jorge Vercillo",
+        embedUrl:
+          "https://open.spotify.com/embed/track/2fAwUj2Ezq0uB2ClAKEDb1?utm_source=generator&theme=0",
+      },
     },
     gallery: {
-      chapter: "CAPÍTULO 03 • SUA LUZ",
+      id: "girassol",
+      chapter: "CAPÍTULO 03 • GIRASSOL",
+      present: "Girassol",
       title: "Um pouco da luz que você traz",
       description:
         "O girassol acompanha a luz com simplicidade. Há presenças que fazem o mesmo: tornam os dias mais claros só por estarem por perto.",
+      music: {
+        title: "Seu Astral",
+        artist: "Jorge & Mateus",
+        embedUrl:
+          "https://open.spotify.com/embed/track/52dZKJz3FKnECt0LOxv37x?utm_source=generator&theme=0",
+      },
     },
     proposal: {
-      chapter: "CAPÍTULO 04 • O PEDIDO",
+      id: "alianca",
+      chapter: "CAPÍTULO 04 • ALIANÇA",
+      present: "Aliança",
       title: "E se o próximo capítulo for nosso?",
-      description: "Uma pergunta feita com carinho, sem pressa e com espaço para uma resposta sincera.",
+      description:
+        "Uma pergunta feita com carinho, sem pressa e com o coração inteiro.",
       question: "Aceita namorar comigo?",
+      acceptLabel: "Sim, eu aceito",
+      music: {
+        title: "Duas Metades",
+        artist: "Jorge & Mateus",
+        embedUrl:
+          "https://open.spotify.com/embed/track/24UHZm1bx25ITCNUfvadlN?utm_source=generator&theme=0",
+      },
     },
   } satisfies {
     hero: SiteSectionCopy;
     devotional: SiteSectionCopy;
     gallery: SiteSectionCopy;
-    proposal: SiteSectionCopy & { question: string };
+    proposal: SiteSectionCopy & { question: string; acceptLabel: string };
   },
 } as const;
