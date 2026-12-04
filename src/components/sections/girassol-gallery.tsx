@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { SpotifyPlayer } from "@/components/spotify-player";
+import { AudioPlayer } from "@/components/audio-player";
 import { SITE_CONFIG, type ProposalPhoto } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -26,7 +26,7 @@ export function GirassolGallery() {
           <p className="eyebrow">{gallery.chapter}</p>
           <h2 id="gallery-title" className="display-title gallery-title">{gallery.title}</h2>
           <p className="body-copy gallery-description">{gallery.description}</p>
-          <SpotifyPlayer music={gallery.music} compact delay={0.16} className="gallery-music" />
+          <AudioPlayer music={gallery.music} compact delay={0.16} className="gallery-music" />
         </motion.header>
 
         <div className="photo-gallery" aria-label="Galeria de fotografias">

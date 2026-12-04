@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { SpotifyPlayer } from "@/components/spotify-player";
+import { AudioPlayer } from "@/components/audio-player";
 import { SITE_CONFIG } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -45,7 +45,7 @@ export function DevocionalSection() {
             <h2 id="devotional-title" className="display-title devotional-title">{devotional.title}</h2>
             <p className="body-copy devotional-reflection">{devotional.description}</p>
           </motion.div>
-          <SpotifyPlayer music={devotional.music} compact delay={0.28} className="devotional-music" />
+          <AudioPlayer music={devotional.music} compact delay={0.28} className="devotional-music" />
         </motion.div>
       </div>
       <span className="section-index" aria-hidden="true">02 <span /> 04</span>

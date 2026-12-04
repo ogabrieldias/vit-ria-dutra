@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { SpotifyPlayer } from "@/components/spotify-player";
+import { AudioPlayer } from "@/components/audio-player";
 import { SITE_CONFIG } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -25,7 +25,7 @@ export function HeroBuque() {
           <p className="body-copy hero-description">{hero.description}</p>
         </motion.div>
 
-        <SpotifyPlayer music={hero.music} delay={0.14} />
+        <AudioPlayer music={hero.music} delay={0.14} />
       </div>
       <span className="section-index" aria-hidden="true">01 <span /> 04</span>
     </section>

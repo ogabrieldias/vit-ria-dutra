@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Heart } from "lucide-react";
 import { LiveCounter } from "@/components/live-counter";
 import { GoldParticles } from "@/components/gold-particles";
-import { SpotifyPlayer } from "@/components/spotify-player";
+import { AudioPlayer } from "@/components/audio-player";
 import { SITE_CONFIG } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -126,7 +126,7 @@ export function ProposalFinale() {
   return (
     <section id="alianca" className="experience-section proposal-section" aria-labelledby="proposal-heading">
       <div className="section-inner proposal-inner">
-        <SpotifyPlayer music={proposal.music} compact delay={0.08} className="proposal-music" />
+        <AudioPlayer music={proposal.music} compact delay={0.08} className="proposal-music" />
 
         <LiveCounter />
 

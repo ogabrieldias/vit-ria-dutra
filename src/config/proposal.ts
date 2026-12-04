@@ -18,7 +18,10 @@ export type ProposalPhoto = {
 export type ChapterMusic = {
   title: string;
   artist: string;
-  embedUrl: string;
+  /** Caminho do arquivo de áudio dentro de public/audios (acessado via /audios/...) */
+  src: string;
+  /** Segundo inicial da música (opcional, ex: 45 para começar em 0:45) */
+  startAt?: number;
 };
 
 type SiteSectionCopy = {
@@ -30,6 +33,13 @@ type SiteSectionCopy = {
   music: ChapterMusic;
 };
 
+/**
+ * Mapeamento das músicas por capítulo/rota:
+ * - #buque      (hero)       -> /audios/Pra Sempre Com Você - Jorge & Mateus.mp3
+ * - #devocional (devotional) -> /audios/Rubel - Partilhar.mp3
+ * - #girassol   (gallery)    -> /audios/Seu Astral - Jorge & Mateus.mp3
+ * - #alianca    (proposal)   -> /audios/Aliança - Tribalistas.mp3
+ */
 export const SITE_CONFIG = {
   coupleNames: "Gabriel & Vitória",
   pageTitle: "Vitória & Gabriel • Uma História Só Nossa",
@@ -66,12 +76,11 @@ export const SITE_CONFIG = {
       present: "Buquê",
       title: "Uma história para ler devagar",
       description:
-        "Cada detalhe foi pensado para você. Dê o play na nossa música e guarde com carinho o começo deste momento.",
+        "Cada detalhe foi pensado para você. Ouça nossa música e guarde com carinho o começo deste momento.",
       music: {
         title: "Pra Sempre Com Você",
         artist: "Jorge & Mateus",
-        embedUrl:
-          "https://open.spotify.com/embed/track/2KGv51jgAz8OTjNPyRryfq?utm_source=generator&theme=0",
+        src: "/audios/Pra Sempre Com Você - Jorge & Mateus.mp3",
       },
     },
     devotional: {
@@ -82,10 +91,9 @@ export const SITE_CONFIG = {
       description:
         "O amor verdadeiro é uma decisão diária e prática, muito mais do que um simples sentimento passageiro.",
       music: {
-        title: "Ela Une Todas as Coisas",
-        artist: "Jorge Vercillo",
-        embedUrl:
-          "https://open.spotify.com/embed/track/2fAwUj2Ezq0uB2ClAKEDb1?utm_source=generator&theme=0",
+        title: "Partilhar",
+        artist: "Rubel",
+        src: "/audios/Rubel - Partilhar.mp3",
       },
     },
     gallery: {
@@ -98,8 +106,7 @@ export const SITE_CONFIG = {
       music: {
         title: "Seu Astral",
         artist: "Jorge & Mateus",
-        embedUrl:
-          "https://open.spotify.com/embed/track/52dZKJz3FKnECt0LOxv37x?utm_source=generator&theme=0",
+        src: "/audios/Seu Astral - Jorge & Mateus.mp3",
       },
     },
     proposal: {
@@ -112,10 +119,9 @@ export const SITE_CONFIG = {
       question: "Aceita namorar comigo?",
       acceptLabel: "Sim, eu aceito",
       music: {
-        title: "Duas Metades",
-        artist: "Jorge & Mateus",
-        embedUrl:
-          "https://open.spotify.com/embed/track/24UHZm1bx25ITCNUfvadlN?utm_source=generator&theme=0",
+        title: "Aliança",
+        artist: "Tribalistas",
+        src: "/audios/Aliança - Tribalistas.mp3",
       },
     },
   } satisfies {

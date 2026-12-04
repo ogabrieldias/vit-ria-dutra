@@ -175,17 +175,29 @@ button { font: inherit; }
   box-shadow: 0 24px 70px rgb(0 0 0 / 16%);
 }
 .music-panel--compact { padding: 0.9rem 1.05rem; border-radius: 1rem; }
-.music-panel__heading { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1.2rem; }
-.music-panel--compact .music-panel__heading { margin-bottom: 0.75rem; }
+.audio-header { display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; margin-bottom: 1.05rem; }
+.music-panel--compact .audio-header { margin-bottom: 0.7rem; }
+.music-panel__heading { display: flex; min-width: 0; align-items: center; gap: 0.85rem; margin-bottom: 0; }
 .music-panel__meta { min-width: 0; }
-.music-panel__icon { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; place-items: center; border: 1px solid var(--border-warm); border-radius: 50%; color: var(--champagne); }
+.music-panel__icon { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; place-items: center; border: 1px solid var(--border-warm); border-radius: 50%; background: rgb(229 204 157 / 5%); color: var(--champagne); }
 .music-panel--compact .music-panel__icon { width: 2.15rem; height: 2.15rem; flex-basis: 2.15rem; }
-.music-panel__caption { margin: 0.25rem 0 0; color: var(--foreground); font-family: var(--font-editorial); font-size: 1.25rem; line-height: 1.2; }
+.audio-disc--spinning { animation: audio-spin 9s linear infinite; }
+@keyframes audio-spin { to { transform: rotate(360deg); } }
+.music-panel__caption { margin: 0.2rem 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--foreground); font-family: var(--font-editorial); font-size: 1.25rem; line-height: 1.2; }
 .music-panel--compact .music-panel__caption { font-size: 1.08rem; }
 .music-panel__artist { color: var(--muted); font-family: var(--font-body); font-size: 0.78rem; font-weight: 400; }
-.spotify-frame { overflow: hidden; min-height: 152px; border: 1px solid rgb(255 255 255 / 8%); border-radius: 0.7rem; background: #141118; }
-.spotify-frame--compact { min-height: 80px; }
-.spotify-frame iframe { display: block; border: 0; }
+.audio-toggle { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 2.5rem; place-items: center; border: 1px solid rgb(229 204 157 / 55%); border-radius: 50%; background: linear-gradient(135deg, #e8d6b3, #d8c194); color: #211b17; cursor: pointer; box-shadow: 0 6px 18px rgb(212 175 55 / 14%); transition: transform 140ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+.music-panel--compact .audio-toggle { width: 2.2rem; height: 2.2rem; flex-basis: 2.2rem; }
+.audio-toggle:hover { transform: scale(1.04); box-shadow: 0 8px 22px rgb(212 175 55 / 22%); }
+.audio-toggle:active { transform: scale(0.94); }
+.audio-toggle__play-icon { transform: translateX(1px); }
+.audio-progress { display: flex; flex-direction: column; gap: 0.45rem; }
+.audio-scrubber { width: 100%; height: 4px; margin: 0; border-radius: 999px; background: linear-gradient(90deg, var(--champagne) var(--progress, 0%), rgb(255 255 255 / 12%) var(--progress, 0%)); appearance: none; cursor: pointer; outline: none; }
+.audio-scrubber:disabled { cursor: default; opacity: 0.5; }
+.audio-scrubber::-webkit-slider-thumb { width: 11px; height: 11px; border: 1.5px solid #211b17; border-radius: 50%; background: var(--champagne); appearance: none; box-shadow: 0 1px 6px rgb(0 0 0 / 45%); transition: transform 140ms var(--ease-out); }
+.audio-scrubber:hover::-webkit-slider-thumb { transform: scale(1.2); }
+.audio-scrubber::-moz-range-thumb { width: 11px; height: 11px; border: 1.5px solid #211b17; border-radius: 50%; background: var(--champagne); box-shadow: 0 1px 6px rgb(0 0 0 / 45%); }
+.audio-times { display: flex; justify-content: space-between; color: rgb(244 240 235 / 55%); font-family: var(--font-numeric); font-size: 0.62rem; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 .music-pending { display: grid; min-height: 152px; align-content: center; justify-items: center; gap: 0.8rem; border: 1px solid rgb(255 255 255 / 7%); border-radius: 0.7rem; background: rgb(10 10 13 / 44%); color: var(--muted); font-size: 0.8rem; text-align: center; }
 .music-pending p { margin: 0; }
 .music-pending__mark { width: 2rem; height: 2rem; border: 1px solid var(--border-warm); border-radius: 50%; box-shadow: inset 0 0 0 5px rgb(229 204 157 / 4%); }
