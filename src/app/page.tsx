@@ -66,6 +66,25 @@ export default function Home() {
       setActiveHashChapter(isChapterHash(window.location.hash));
     };
 
+    const params = new URLSearchParams(window.location.search);
+    const urlResetSecret = params.get("reset");
+    if (urlResetSecret && !isChapterHash(window.location.hash)) {
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState(null, "", cleanUrl);
+      void fetch("/api/proposal", {
+        method: "DELETE",
+        headers: { "x-reset-secret": urlResetSecret },
+      }).then((res) => {
+        if (res.ok) {
+          try {
+            window.localStorage.removeItem("proposal-acceptance:v1");
+          } catch {
+            // Ignore storage errors
+          }
+        }
+      });
+    }
+
     syncMode();
     window.addEventListener("hashchange", syncMode);
     window.addEventListener("popstate", syncMode);
