@@ -7,8 +7,18 @@ import {
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
 } from "react";
-import { Download, Eraser, Eye, PenTool } from "lucide-react";
+import {
+  Download,
+  Eraser,
+  Maximize2,
+  Minimize2,
+  Move,
+  PenTool,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 /**
@@ -22,6 +32,10 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 // Dimensões A4 paisagem (297mm × 210mm) em 96 DPI
 const CERT_WIDTH_PX = 1122.52;
 const CERT_HEIGHT_PX = 793.7;
+const CERT_ASPECT = CERT_WIDTH_PX / CERT_HEIGHT_PX;
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3.2;
 
 type StrokePoint = {
   nx: number;
@@ -31,6 +45,23 @@ type StrokePoint = {
 };
 
 type Stroke = StrokePoint[];
+
+type StageDimensions = {
+  viewportWidth: number;
+  viewportHeight: number;
+  baseWidth: number;
+  baseHeight: number;
+};
+
+type ViewTransform = {
+  zoom: number;
+  panX: number;
+  panY: number;
+};
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
 
 function injectIframeResetStyles(rawHtml: string): string {
   const overrideStyle = `<style id="ag-embed-reset">
@@ -108,25 +139,92 @@ function drawInkStrokes(
   ctx.restore();
 }
 
+function clampTransform(
+  next: ViewTransform,
+  dims: StageDimensions,
+): ViewTransform {
+  const zoom = clamp(next.zoom, MIN_ZOOM, MAX_ZOOM);
+  const scaledW = dims.baseWidth * zoom;
+  const scaledH = dims.baseHeight * zoom;
+
+  let panX: number;
+  if (scaledW <= dims.viewportWidth) {
+    panX = (dims.viewportWidth - scaledW) / 2;
+  } else {
+    const minX = dims.viewportWidth - scaledW;
+    panX = clamp(next.panX, minX, 0);
+  }
+
+  let panY: number;
+  if (scaledH <= dims.viewportHeight) {
+    panY = (dims.viewportHeight - scaledH) / 2;
+  } else {
+    const minY = dims.viewportHeight - scaledH;
+    panY = clamp(next.panY, minY, 0);
+  }
+
+  return { zoom, panX, panY };
+}
+
 export function AllianceCertificate() {
   const reduceMotion = useReducedMotion();
 
   const [rawHtml, setRawHtml] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [mode, setMode] = useState<"draw" | "view">("draw");
+  const [mode, setMode] = useState<"draw" | "navigate">("draw");
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [hasSignature, setHasSignature] = useState(false);
   const [isPenActive, setIsPenActive] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
-  const [scale, setScale] = useState(1);
 
-  const stageRef = useRef<HTMLDivElement>(null);
+  const [dims, setDims] = useState<StageDimensions>({
+    viewportWidth: 0,
+    viewportHeight: 0,
+    baseWidth: 0,
+    baseHeight: 0,
+  });
+  const [view, setView] = useState<ViewTransform>({
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+  });
+
+  const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dimsRef = useRef(dims);
+  const viewRef = useRef(view);
+
+  // Drawing refs
   const strokesRef = useRef<Stroke[]>([]);
   const activeStrokeRef = useRef<Stroke | null>(null);
-  const activePointerIdRef = useRef<number | null>(null);
-  const activePointerTypeRef = useRef<string | null>(null);
+  const activeDrawPointerIdRef = useRef<number | null>(null);
+  const activeDrawPointerTypeRef = useRef<string | null>(null);
   const lastPenEventAtRef = useRef(0);
-  const sizeRef = useRef({ width: 0, height: 0 });
+
+  // Navigation (pan / pinch-to-zoom) refs
+  const navPointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStartRef = useRef<{
+    distance: number;
+    zoom: number;
+    midX: number;
+    midY: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
+  const panStartRef = useRef<{
+    x: number;
+    y: number;
+    panX: number;
+    panY: number;
+  } | null>(null);
+
+  useEffect(() => {
+    dimsRef.current = dims;
+  }, [dims]);
+
+  useEffect(() => {
+    viewRef.current = view;
+  }, [view]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -152,83 +250,168 @@ export function AllianceCertificate() {
     return () => controller.abort();
   }, []);
 
+  // Lock body scroll and listen for Escape when "Apenas certificado" fullscreen is active
+  useEffect(() => {
+    if (!isFullscreen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isFullscreen]);
+
   const iframeSrcDoc = useMemo(() => {
     if (!rawHtml) return undefined;
     return injectIframeResetStyles(rawHtml);
   }, [rawHtml]);
 
-  const redrawCanvas = useCallback(() => {
+  const redrawCanvas = useCallback((baseW?: number, baseH?: number) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const { width, height } = sizeRef.current;
+    const width = baseW ?? dimsRef.current.baseWidth;
+    const height = baseH ?? dimsRef.current.baseHeight;
+    if (width <= 0 || height <= 0) return;
+
     ctx.clearRect(0, 0, width, height);
     drawInkStrokes(ctx, strokesRef.current, width, height);
   }, []);
 
-  // Keep iframe scale and HiDPI canvas synchronized across resizes & orientation changes
+  // Keep fitted A4 base dimensions & high-DPI canvas synchronized with container
   useEffect(() => {
-    const stage = stageRef.current;
+    const viewport = viewportRef.current;
     const canvas = canvasRef.current;
-    if (!stage || !canvas) return;
+    if (!viewport || !canvas) return;
 
-    const updateStageGeometry = () => {
-      const rect = stage.getBoundingClientRect();
+    const updateGeometry = () => {
+      const rect = viewport.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
 
-      setScale(rect.width / CERT_WIDTH_PX);
+      let baseWidth = rect.width;
+      let baseHeight = baseWidth / CERT_ASPECT;
+      if (baseHeight > rect.height) {
+        baseHeight = rect.height;
+        baseWidth = baseHeight * CERT_ASPECT;
+      }
 
+      const nextDims: StageDimensions = {
+        viewportWidth: rect.width,
+        viewportHeight: rect.height,
+        baseWidth,
+        baseHeight,
+      };
+      dimsRef.current = nextDims;
+      setDims(nextDims);
+
+      // Re-clamp current zoom/pan to new viewport size
+      setView((prev) => clampTransform(prev, nextDims));
+
+      // Render backing store at crisp 2.5x resolution so zoomed strokes stay sharp
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      canvas.width = Math.round(rect.width * dpr);
-      canvas.height = Math.round(rect.height * dpr);
+      const bufferScale = Math.max(dpr, 2.2);
+      canvas.width = Math.round(baseWidth * bufferScale);
+      canvas.height = Math.round(baseHeight * bufferScale);
 
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(bufferScale, 0, 0, bufferScale, 0, 0);
       }
 
-      sizeRef.current = { width: rect.width, height: rect.height };
-      redrawCanvas();
+      redrawCanvas(baseWidth, baseHeight);
     };
 
-    updateStageGeometry();
-    const observer = new ResizeObserver(updateStageGeometry);
-    observer.observe(stage);
+    const observer = new ResizeObserver(updateGeometry);
+    observer.observe(viewport);
 
     return () => observer.disconnect();
-  }, [redrawCanvas]);
+  }, [redrawCanvas, isFullscreen]);
 
-  const extractPoint = (event: ReactPointerEvent<HTMLCanvasElement>): StrokePoint | null => {
+  const applyZoomCentered = useCallback((targetZoom: number, focusNx = 0.5, focusNy = 0.5) => {
+    const currentDims = dimsRef.current;
+    if (currentDims.baseWidth <= 0 || currentDims.viewportWidth <= 0) return;
+
+    const clampedZoom = clamp(targetZoom, MIN_ZOOM, MAX_ZOOM);
+    if (clampedZoom <= 1.01) {
+      setView(
+        clampTransform(
+          {
+            zoom: 1,
+            panX: (currentDims.viewportWidth - currentDims.baseWidth) / 2,
+            panY: (currentDims.viewportHeight - currentDims.baseHeight) / 2,
+          },
+          currentDims,
+        ),
+      );
+      return;
+    }
+
+    const panX =
+      currentDims.viewportWidth / 2 - focusNx * currentDims.baseWidth * clampedZoom;
+    const panY =
+      currentDims.viewportHeight / 2 - focusNy * currentDims.baseHeight * clampedZoom;
+
+    setView(clampTransform({ zoom: clampedZoom, panX, panY }, currentDims));
+  }, []);
+
+  const stepZoom = (delta: number) => {
+    const current = viewRef.current;
+    const currentDims = dimsRef.current;
+    if (currentDims.baseWidth <= 0) return;
+
+    const nextZoom = clamp(current.zoom + delta, MIN_ZOOM, MAX_ZOOM);
+    const centerNx =
+      (currentDims.viewportWidth / 2 - current.panX) /
+      (currentDims.baseWidth * current.zoom);
+    const centerNy =
+      (currentDims.viewportHeight / 2 - current.panY) /
+      (currentDims.baseHeight * current.zoom);
+
+    applyZoomCentered(nextZoom, centerNx, centerNy);
+  };
+
+  // --- Drawing Handlers (Mode === "draw") ---
+  const extractPoint = (
+    clientX: number,
+    clientY: number,
+    pointerType: string,
+    pressureRaw: number,
+    tiltX = 0,
+    tiltY = 0,
+  ): StrokePoint | null => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
 
-    const nx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    const ny = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
-    const isPen = event.pointerType === "pen";
-    const pressure = isPen
-      ? event.pressure > 0
-        ? event.pressure
-        : 0.55
-      : 0.5;
-    const tilt = isPen
-      ? Math.min(1, Math.hypot(event.tiltX || 0, event.tiltY || 0) / 60)
-      : 0;
+    const nx = clamp((clientX - rect.left) / rect.width, 0, 1);
+    const ny = clamp((clientY - rect.top) / rect.height, 0, 1);
+    const isPen = pointerType === "pen";
+    const pressure = isPen ? (pressureRaw > 0 ? pressureRaw : 0.55) : 0.5;
+    const tilt = isPen ? Math.min(1, Math.hypot(tiltX, tiltY) / 60) : 0;
 
     return { nx, ny, pressure, tilt };
   };
 
-  const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (mode !== "draw") return;
 
     const now = performance.now();
-    // Palm rejection: ignore accidental touch while using S Pen
+    // Palm rejection: ignore accidental touch while S Pen is active
     if (
       event.pointerType === "touch" &&
-      (activePointerTypeRef.current === "pen" ||
+      (activeDrawPointerTypeRef.current === "pen" ||
         now - lastPenEventAtRef.current < 450)
     ) {
       return;
@@ -239,16 +422,23 @@ export function AllianceCertificate() {
       setIsPenActive(true);
     }
 
-    if (activePointerIdRef.current !== null) return;
+    if (activeDrawPointerIdRef.current !== null) return;
 
-    const pt = extractPoint(event);
+    const pt = extractPoint(
+      event.clientX,
+      event.clientY,
+      event.pointerType,
+      event.pressure,
+      event.tiltX,
+      event.tiltY,
+    );
     if (!pt) return;
 
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
 
-    activePointerIdRef.current = event.pointerId;
-    activePointerTypeRef.current = event.pointerType;
+    activeDrawPointerIdRef.current = event.pointerId;
+    activeDrawPointerTypeRef.current = event.pointerType;
 
     const newStroke: Stroke = [pt];
     activeStrokeRef.current = newStroke;
@@ -259,9 +449,9 @@ export function AllianceCertificate() {
     redrawCanvas();
   };
 
-  const handlePointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     if (mode !== "draw") return;
-    if (event.pointerId !== activePointerIdRef.current) return;
+    if (event.pointerId !== activeDrawPointerIdRef.current) return;
     if (!activeStrokeRef.current) return;
 
     if (event.pointerType === "pen") {
@@ -273,40 +463,169 @@ export function AllianceCertificate() {
     const nativeEvents = event.nativeEvent.getCoalescedEvents?.() ?? [
       event.nativeEvent,
     ];
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
 
     for (const coalesced of nativeEvents) {
-      const nx = Math.min(1, Math.max(0, (coalesced.clientX - rect.left) / rect.width));
-      const ny = Math.min(1, Math.max(0, (coalesced.clientY - rect.top) / rect.height));
-      const isPen = coalesced.pointerType === "pen";
-      const pressure = isPen
-        ? coalesced.pressure > 0
-          ? coalesced.pressure
-          : 0.55
-        : 0.5;
-      const tilt = isPen
-        ? Math.min(1, Math.hypot(coalesced.tiltX || 0, coalesced.tiltY || 0) / 60)
-        : 0;
-
-      activeStrokeRef.current.push({ nx, ny, pressure, tilt });
+      const pt = extractPoint(
+        coalesced.clientX,
+        coalesced.clientY,
+        coalesced.pointerType,
+        coalesced.pressure,
+        coalesced.tiltX,
+        coalesced.tiltY,
+      );
+      if (pt) {
+        activeStrokeRef.current.push(pt);
+      }
     }
 
     redrawCanvas();
   };
 
-  const finishStroke = (event: ReactPointerEvent<HTMLCanvasElement>) => {
-    if (event.pointerId !== activePointerIdRef.current) return;
+  const finishDrawStroke = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (event.pointerId !== activeDrawPointerIdRef.current) return;
 
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
 
-    activePointerIdRef.current = null;
-    activePointerTypeRef.current = null;
+    activeDrawPointerIdRef.current = null;
+    activeDrawPointerTypeRef.current = null;
     activeStrokeRef.current = null;
+  };
+
+  // --- Navigation Handlers (Mode === "navigate": 1-finger pan + 2-finger pinch-to-zoom) ---
+  const handleViewportPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (mode !== "navigate") return;
+
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    navPointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    const pts = [...navPointersRef.current.values()];
+    if (pts.length === 1) {
+      panStartRef.current = {
+        x: pts[0].x,
+        y: pts[0].y,
+        panX: viewRef.current.panX,
+        panY: viewRef.current.panY,
+      };
+      pinchStartRef.current = null;
+    } else if (pts.length === 2) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const distance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+
+      pinchStartRef.current = {
+        distance: Math.max(10, distance),
+        zoom: viewRef.current.zoom,
+        midX,
+        midY,
+        panX: viewRef.current.panX,
+        panY: viewRef.current.panY,
+      };
+      panStartRef.current = null;
+    }
+  };
+
+  const handleViewportPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (mode !== "navigate") return;
+    if (!navPointersRef.current.has(event.pointerId)) return;
+
+    event.preventDefault();
+    navPointersRef.current.set(event.pointerId, {
+      x: event.clientX,
+      y: event.clientY,
+    });
+
+    const pts = [...navPointersRef.current.values()];
+    const currentDims = dimsRef.current;
+
+    if (pts.length === 2 && pinchStartRef.current) {
+      const start = pinchStartRef.current;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const currDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const currMidX = (pts[0].x + pts[1].x) / 2 - rect.left;
+      const currMidY = (pts[0].y + pts[1].y) / 2 - rect.top;
+
+      const nextZoom = clamp(
+        start.zoom * (currDist / start.distance),
+        MIN_ZOOM,
+        MAX_ZOOM,
+      );
+      const ratio = nextZoom / start.zoom;
+
+      const nextPanX = currMidX - (start.midX - start.panX) * ratio;
+      const nextPanY = currMidY - (start.midY - start.panY) * ratio;
+
+      setView(clampTransform({ zoom: nextZoom, panX: nextPanX, panY: nextPanY }, currentDims));
+    } else if (pts.length === 1 && panStartRef.current) {
+      const start = panStartRef.current;
+      const dx = pts[0].x - start.x;
+      const dy = pts[0].y - start.y;
+
+      setView(
+        clampTransform(
+          {
+            zoom: viewRef.current.zoom,
+            panX: start.panX + dx,
+            panY: start.panY + dy,
+          },
+          currentDims,
+        ),
+      );
+    }
+  };
+
+  const handleViewportPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (mode !== "navigate") return;
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    navPointersRef.current.delete(event.pointerId);
+    const pts = [...navPointersRef.current.values()];
+
+    if (pts.length === 1) {
+      panStartRef.current = {
+        x: pts[0].x,
+        y: pts[0].y,
+        panX: viewRef.current.panX,
+        panY: viewRef.current.panY,
+      };
+      pinchStartRef.current = null;
+    } else {
+      panStartRef.current = null;
+      pinchStartRef.current = null;
+    }
+  };
+
+  const handleWheel = (event: ReactWheelEvent<HTMLDivElement>) => {
+    if (mode !== "navigate") return;
+    event.preventDefault();
+
+    const currentDims = dimsRef.current;
+    const current = viewRef.current;
+    if (currentDims.baseWidth <= 0) return;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const cursorX = event.clientX - rect.left;
+    const cursorY = event.clientY - rect.top;
+
+    const nextZoom = clamp(
+      current.zoom * (event.deltaY < 0 ? 1.12 : 0.89),
+      MIN_ZOOM,
+      MAX_ZOOM,
+    );
+    const ratio = nextZoom / current.zoom;
+    const nextPanX = cursorX - (cursorX - current.panX) * ratio;
+    const nextPanY = cursorY - (cursorY - current.panY) * ratio;
+
+    setView(clampTransform({ zoom: nextZoom, panX: nextPanX, panY: nextPanY }, currentDims));
   };
 
   const handleClear = () => {
@@ -338,7 +657,6 @@ export function AllianceCertificate() {
 
     if (!ctx) return;
 
-    // Attempt full certificate + signature export via self-contained SVG foreignObject
     if (iframeSrcDoc) {
       try {
         const sanitizedBodyMatch = iframeSrcDoc.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
@@ -383,7 +701,6 @@ export function AllianceCertificate() {
       }
     }
 
-    // Fallback: export transparent signature layer if full HTML export was blocked
     try {
       ctx.clearRect(0, 0, exportWidth, exportHeight);
       drawInkStrokes(ctx, strokesRef.current, exportWidth, exportHeight);
@@ -399,44 +716,65 @@ export function AllianceCertificate() {
     }
   };
 
-  return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay: 0.12, ease: EASE_OUT }}
-      className="mt-8 w-full max-w-5xl mx-auto flex flex-col gap-4"
-    >
-      {/* Discreet Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#17131d]/80 px-4 py-2.5 backdrop-blur-md">
-        <div className="flex items-center gap-2.5 text-left">
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#D4AF37]" aria-hidden="true" />
-          <span className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#E5CC9D]">
-            {mode === "draw"
-              ? isPenActive
-                ? "Modo S Pen ativo • Assinem abaixo"
-                : "Modo Caneta • Assinem sobre as linhas"
-              : "Modo Visualização"}
-          </span>
+  const zoomPercent = Math.round(view.zoom * 100);
+  const iframeScale = dims.baseWidth > 0 ? dims.baseWidth / CERT_WIDTH_PX : 1;
+
+  const controlsBar = (
+    <div className="flex flex-col gap-2.5 rounded-xl border border-white/[0.08] bg-[#17131d]/85 px-3.5 py-2.5 backdrop-blur-md">
+      {/* Row 1: Primary Mode Switch + Fullscreen + Clear + Save */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="Modo de interação com o certificado"
+          className="inline-flex rounded-full border border-white/10 bg-[#0A0A0D]/75 p-0.5"
+        >
+          <button
+            type="button"
+            onClick={() => setMode("draw")}
+            aria-pressed={mode === "draw"}
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+              mode === "draw"
+                ? "bg-amber-500/20 text-[#E5CC9D]"
+                : "text-[#b9b1bb] hover:text-[#f4f0eb]"
+            }`}
+          >
+            <PenTool size={12} strokeWidth={1.6} aria-hidden="true" />
+            <span>{isPenActive ? "S Pen / Assinar" : "Assinar"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMode("navigate")}
+            aria-pressed={mode === "navigate"}
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
+              mode === "navigate"
+                ? "bg-amber-500/20 text-[#E5CC9D]"
+                : "text-[#b9b1bb] hover:text-[#f4f0eb]"
+            }`}
+          >
+            <Move size={12} strokeWidth={1.6} aria-hidden="true" />
+            <span>Zoom / Mover</span>
+          </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <motion.button
             type="button"
-            onClick={() => setMode((prev) => (prev === "draw" ? "view" : "draw"))}
+            onClick={() => setIsFullscreen((prev) => !prev)}
             whileTap={reduceMotion ? undefined : { scale: 0.96 }}
             transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-            aria-pressed={mode === "draw"}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-[#f4f0eb] transition-colors hover:border-amber-500/35 hover:text-[#E5CC9D] cursor-pointer"
+            aria-pressed={isFullscreen}
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-[#f4f0eb] transition-colors hover:border-amber-500/35 hover:text-[#E5CC9D] cursor-pointer"
           >
-            {mode === "draw" ? (
+            {isFullscreen ? (
               <>
-                <Eye size={13} strokeWidth={1.5} aria-hidden="true" />
-                <span>Visualizar</span>
+                <Minimize2 size={12} strokeWidth={1.6} aria-hidden="true" />
+                <span>Sair</span>
               </>
             ) : (
               <>
-                <PenTool size={13} strokeWidth={1.5} aria-hidden="true" />
-                <span>Assinar</span>
+                <Maximize2 size={12} strokeWidth={1.6} aria-hidden="true" />
+                <span>Apenas certificado</span>
               </>
             )}
           </motion.button>
@@ -447,9 +785,9 @@ export function AllianceCertificate() {
             disabled={!hasSignature}
             whileTap={reduceMotion || !hasSignature ? undefined : { scale: 0.96 }}
             transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-[#b9b1bb] transition-colors hover:border-amber-500/35 hover:text-[#f4f0eb] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-[#b9b1bb] transition-colors hover:border-amber-500/35 hover:text-[#f4f0eb] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            <Eraser size={13} strokeWidth={1.5} aria-hidden="true" />
+            <Eraser size={12} strokeWidth={1.5} aria-hidden="true" />
             <span>Limpar</span>
           </motion.button>
 
@@ -459,73 +797,167 @@ export function AllianceCertificate() {
             disabled={!rawHtml}
             whileTap={reduceMotion ? undefined : { scale: 0.96 }}
             transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-amber-500/45 bg-amber-500/15 px-3.5 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-[#E5CC9D] transition-colors hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-amber-500/45 bg-amber-500/15 px-3 py-1 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-[#E5CC9D] transition-colors hover:bg-amber-500/25 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            <Download size={13} strokeWidth={1.6} aria-hidden="true" />
-            <span>Salvar PNG</span>
+            <Download size={12} strokeWidth={1.6} aria-hidden="true" />
+            <span>Salvar</span>
           </motion.button>
         </div>
       </div>
 
-      {/* Certificate Stage + S Pen Overlay Canvas */}
-      <div
-        ref={stageRef}
-        className="relative w-full aspect-[297/210] overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0A0A0B] shadow-[0_24px_70px_-16px_rgba(0,0,0,0.75)] select-none"
-        style={
-          mode === "draw"
-            ? { touchAction: "none", overscrollBehavior: "none" }
-            : undefined
-        }
-      >
-        {loadError ? (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-6 text-center">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#E5CC9D]">
-              Certificado não encontrado
-            </p>
-            <p className="max-w-md text-xs leading-relaxed text-[#b9b1bb]">
-              {loadError}
-            </p>
-          </div>
-        ) : iframeSrcDoc ? (
-          <iframe
-            title="Certificado de Compromisso"
-            srcDoc={iframeSrcDoc}
-            className="pointer-events-none block border-0"
+      {/* Row 2: Quick Zoom Controls & Signature/Rubrica Focus Shortcuts */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-mono text-[0.58rem] uppercase tracking-[0.14em] text-[#b9b1bb]/75 mr-1">
+            Foco:
+          </span>
+          <button
+            type="button"
+            onClick={() => applyZoomCentered(2.15, 0.3, 0.82)}
+            className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-[#E5CC9D] transition-colors hover:border-amber-500/40 hover:bg-amber-500/10 cursor-pointer"
+          >
+            Vitória + Rubrica
+          </button>
+          <button
+            type="button"
+            onClick={() => applyZoomCentered(2.15, 0.7, 0.82)}
+            className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-[#E5CC9D] transition-colors hover:border-amber-500/40 hover:bg-amber-500/10 cursor-pointer"
+          >
+            Gabriel + Rubrica
+          </button>
+          <button
+            type="button"
+            onClick={() => applyZoomCentered(1, 0.5, 0.5)}
+            className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-[#b9b1bb] transition-colors hover:border-white/25 hover:text-[#f4f0eb] cursor-pointer"
+          >
+            100%
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => stepZoom(-0.35)}
+            disabled={view.zoom <= MIN_ZOOM + 0.01}
+            aria-label="Diminuir zoom"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[#b9b1bb] hover:text-[#f4f0eb] disabled:opacity-35 cursor-pointer"
+          >
+            <ZoomOut size={12} />
+          </button>
+          <span className="min-w-[3.2rem] text-center font-mono text-[0.62rem] text-[#E5CC9D] tabular-nums">
+            {zoomPercent}%
+          </span>
+          <button
+            type="button"
+            onClick={() => stepZoom(0.35)}
+            disabled={view.zoom >= MAX_ZOOM - 0.01}
+            aria-label="Aumentar zoom"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-[#b9b1bb] hover:text-[#f4f0eb] disabled:opacity-35 cursor-pointer"
+          >
+            <ZoomIn size={12} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const stageElement = (
+    <div
+      ref={viewportRef}
+      onPointerDown={handleViewportPointerDown}
+      onPointerMove={handleViewportPointerMove}
+      onPointerUp={handleViewportPointerUp}
+      onPointerCancel={handleViewportPointerUp}
+      onWheel={handleWheel}
+      className={`relative w-full overflow-hidden rounded-2xl border border-amber-500/25 bg-[#0A0A0B] shadow-[0_24px_70px_-16px_rgba(0,0,0,0.75)] select-none ${
+        isFullscreen ? "flex-1 min-h-0" : "aspect-[297/210]"
+      } ${mode === "navigate" ? "cursor-grab active:cursor-grabbing" : ""}`}
+      style={{
+        touchAction: "none",
+        overscrollBehavior: "none",
+      }}
+    >
+      {loadError ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-6 text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#E5CC9D]">
+            Certificado não encontrado
+          </p>
+          <p className="max-w-md text-xs leading-relaxed text-[#b9b1bb]">
+            {loadError}
+          </p>
+        </div>
+      ) : (
+        <div
+          className="relative"
+          style={{
+            width: dims.baseWidth > 0 ? `${dims.baseWidth}px` : "100%",
+            height: dims.baseHeight > 0 ? `${dims.baseHeight}px` : "100%",
+            transform: `translate3d(${view.panX}px, ${view.panY}px, 0) scale(${view.zoom})`,
+            transformOrigin: "0 0",
+            willChange: "transform",
+          }}
+        >
+          {iframeSrcDoc ? (
+            <iframe
+              title="Certificado de Compromisso"
+              srcDoc={iframeSrcDoc}
+              className="pointer-events-none block border-0"
+              style={{
+                width: `${CERT_WIDTH_PX}px`,
+                height: `${CERT_HEIGHT_PX}px`,
+                transform: `scale(${iframeScale})`,
+                transformOrigin: "top left",
+              }}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center">
+              <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#b9b1bb]">
+                Carregando certificado...
+              </span>
+            </div>
+          )}
+
+          {/* Transparent HiDPI Signature Layer locked 1:1 with the scaled certificate */}
+          <canvas
+            ref={canvasRef}
+            onPointerDown={handleCanvasPointerDown}
+            onPointerMove={handleCanvasPointerMove}
+            onPointerUp={finishDrawStroke}
+            onPointerCancel={finishDrawStroke}
+            aria-label="Área de assinatura com S Pen ou toque sobre o certificado"
+            className={`absolute inset-0 z-10 block h-full w-full ${
+              mode === "draw"
+                ? "pointer-events-auto cursor-crosshair"
+                : "pointer-events-none"
+            }`}
             style={{
-              width: `${CERT_WIDTH_PX}px`,
-              height: `${CERT_HEIGHT_PX}px`,
-              transform: `scale(${scale})`,
-              transformOrigin: "top left",
+              touchAction: "none",
+              overscrollBehavior: "none",
             }}
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#b9b1bb]">
-              Carregando certificado...
-            </span>
-          </div>
-        )}
+        </div>
+      )}
+    </div>
+  );
 
-        {/* Transparent HiDPI Signature Layer optimized for Galaxy S24 Ultra S Pen */}
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={finishStroke}
-          onPointerCancel={finishStroke}
-          aria-label="Área de assinatura com S Pen ou toque sobre o certificado"
-          className={`absolute inset-0 z-10 block h-full w-full ${
-            mode === "draw"
-              ? "pointer-events-auto cursor-crosshair touch-none"
-              : "pointer-events-none"
-          }`}
-          style={
-            mode === "draw"
-              ? { touchAction: "none", overscrollBehavior: "none" }
-              : { touchAction: "auto" }
-          }
-        />
-      </div>
+  return (
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay: 0.12, ease: EASE_OUT }}
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-50 flex flex-col gap-3 bg-[#0A0A0D] p-2.5 sm:p-5"
+          : "mt-8 w-full max-w-5xl mx-auto flex flex-col gap-3.5"
+      }
+      style={
+        isFullscreen
+          ? { touchAction: "none", overscrollBehavior: "none" }
+          : undefined
+      }
+    >
+      {controlsBar}
+      {stageElement}
 
       <AnimatePresence>
         {exportNotice && (
