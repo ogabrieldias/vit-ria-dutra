@@ -48,7 +48,7 @@ html, body {
   width: 297mm;
   height: 210mm;
   overflow: hidden;
-  padding: 17mm 26mm 16mm;
+  padding: 15mm 26mm 15.5mm;
   background: radial-gradient(ellipse at 50% 42%, #131315 0%, var(--bg) 72%);
   color: var(--ivory);
   font-family: var(--sans);
@@ -118,7 +118,7 @@ h1 {
 .names { width: 100%; }
 .name {
   margin: 0;
-  font-family: var(--serif); font-weight: 500; font-size: 30pt; line-height: 1.12;
+  font-family: var(--serif); font-weight: 500; font-size: 27.5pt; line-height: 1.1;
   letter-spacing: .02em; color: var(--ivory); white-space: nowrap;
 }
 .amp { display: flex; align-items: center; justify-content: center; gap: 6mm; margin: 1.2mm 0; }
@@ -167,11 +167,11 @@ h1 {
 }
 
 /* ===== E. Assinaturas ===== */
-.sign { position: relative; display: flex; justify-content: center; gap: 26mm; width: 100%; }
-.sig { display: flex; gap: 6mm; width: 96mm; }
+.sign { position: relative; display: flex; flex-direction: column; gap: 1.5mm; width: 216mm; }
+.sig { display: flex; gap: 12mm; width: 100%; }
 .sig .main { flex: 1; }
-.sig .ini { width: 22mm; }
-.sig .space { height: 14mm; }
+.sig .ini { width: 40mm; }
+.sig .space { height: 10mm; }
 .sig .line { border-top: .3mm solid var(--gold); }
 .sig .who {
   margin-top: 2.4mm;
@@ -179,11 +179,6 @@ h1 {
 }
 .sig .lab {
   font-family: var(--sans); font-weight: 500; font-size: 5.8pt; letter-spacing: .32em; text-indent: .32em; color: var(--gold-2);
-}
-.sign::after {
-  content: ""; position: absolute; left: 50%; top: 14mm;
-  width: 1.8mm; height: 1.8mm; background: var(--gold);
-  transform: translate(-50%, -50%) rotate(45deg);
 }
 
 @media print {
