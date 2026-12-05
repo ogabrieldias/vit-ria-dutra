@@ -27,7 +27,7 @@ export function HeroBuque() {
 
         <AudioPlayer music={hero.music} delay={0.14} />
       </div>
-      <span className="section-index" aria-hidden="true">01 <span /> 04</span>
+      <span className="section-index" aria-hidden="true">01 <span /> 05</span>
     </section>
   );
 }

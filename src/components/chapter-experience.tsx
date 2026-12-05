@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { HeroBuque } from "@/components/sections/hero-buque";
 import { DevocionalSection } from "@/components/sections/devocional-section";
+import { DevocionalBookSection } from "@/components/DevocionalBookSection";
 import { GirassolGallery } from "@/components/sections/girassol-gallery";
 import { ProposalFinale } from "@/components/sections/proposal-finale";
 import { CHAPTER_IDS, type ChapterId } from "@/config/proposal";
@@ -23,6 +24,8 @@ function renderChapter(chapter: ChapterId) {
       return <HeroBuque />;
     case "versiculo":
       return <DevocionalSection />;
+    case "devocional":
+      return <DevocionalBookSection />;
     case "girassol":
       return <GirassolGallery />;
     case "alianca":

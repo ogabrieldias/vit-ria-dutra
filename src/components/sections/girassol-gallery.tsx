@@ -81,7 +81,7 @@ export function GirassolGallery() {
           })}
         </div>
       </div>
-      <span className="section-index" aria-hidden="true">03 <span /> 04</span>
+      <span className="section-index" aria-hidden="true">04 <span /> 05</span>
     </section>
   );
 }

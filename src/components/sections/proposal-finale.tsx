@@ -238,7 +238,7 @@ export function ProposalFinale() {
           )}
         </AnimatePresence>
       </div>
-      <span className="section-index" aria-hidden="true">04 <span /> 04</span>
+      <span className="section-index" aria-hidden="true">05 <span /> 05</span>
     </section>
   );
 }

@@ -1,8 +1,14 @@
-export type ChapterId = "buque" | "versiculo" | "girassol" | "alianca";
+export type ChapterId =
+  | "buque"
+  | "versiculo"
+  | "devocional"
+  | "girassol"
+  | "alianca";
 
 export const CHAPTER_IDS: readonly ChapterId[] = [
   "buque",
   "versiculo",
+  "devocional",
   "girassol",
   "alianca",
 ];
@@ -24,6 +30,16 @@ export type ChapterMusic = {
   startAt?: number;
 };
 
+export type DevocionalBookConfig = {
+  id: "devocional";
+  badge: string;
+  title: string;
+  dedication: string;
+  buttonLabel: string;
+  markedLabel: string;
+  prayerOrNote: string;
+};
+
 type SiteSectionCopy = {
   id: ChapterId;
   chapter: string;
@@ -34,11 +50,12 @@ type SiteSectionCopy = {
 };
 
 /**
- * Mapeamento das músicas por capítulo/rota:
- * - #buque      (hero)       -> /audios/Pra Sempre Com Você - Jorge & Mateus.mp3
- * - #versiculo  (devotional) -> /audios/Rubel - Partilhar.mp3
- * - #girassol   (gallery)    -> /audios/Seu Astral - Jorge & Mateus.mp3
- * - #alianca    (proposal)   -> /audios/Aliança - Tribalistas.mp3
+ * Mapeamento das rotas âncora (NFC) e músicas por capítulo:
+ * - #buque      (hero)          -> /audios/Pra Sempre Com Você - Jorge & Mateus.mp3
+ * - #versiculo  (devotional)    -> /audios/Rubel - Partilhar.mp3
+ * - #devocional (devocionalBook)-> Livro de Devocional (dedicatória + marca-página)
+ * - #girassol   (gallery)       -> /audios/Seu Astral - Jorge & Mateus.mp3
+ * - #alianca    (proposal)      -> /audios/Aliança - Tribalistas.mp3
  */
 export const SITE_CONFIG = {
   coupleNames: "Gabriel & Vitória",
@@ -49,6 +66,17 @@ export const SITE_CONFIG = {
     reference: "Eclesiastes 4:9-12",
     text: "É melhor serem dois do que um, porque maior é a recompensa do trabalho de duas pessoas. Se caírem, um levantará o outro. Mas pobre do homem que cai e não tem quem o levante! Além do mais, se dois dormirem juntos, vão manter‑se aquecidos. Como, porém, manter‑se aquecido sozinho? Um homem sozinho pode ser vencido, mas dois conseguem defender‑se. Um cordão de três dobras não se rompe com facilidade.",
   },
+  devocionalBook: {
+    id: "devocional",
+    badge: "CAPÍTULO 03 • NOSSA CAMINHADA DIÁRIA",
+    title: "Para caminharmos juntos na Palavra",
+    dedication:
+      "Escolhi este devocional para que cada dia tenha um instante nosso de pausa, oração e propósito — construindo uma fé viva e um amor que cresce com raízes firmes.",
+    buttonLabel: "Marcar início da nossa leitura",
+    markedLabel: "Nosso 1º devocional marcado",
+    prayerOrNote:
+      "Senhor, ensina-nos a caminhar lado a lado com paciência, mansidão e gratidão. Que a Tua Palavra seja o alicerce de cada conversa, decisão e sonho que vamos viver juntos.",
+  } satisfies DevocionalBookConfig,
   photos: [
     {
       src: "/foto1.jpeg",
@@ -85,8 +113,8 @@ export const SITE_CONFIG = {
     },
     devotional: {
       id: "versiculo",
-      chapter: "CAPÍTULO 02 • DEVOCIONAL",
-      present: "Devocional",
+      chapter: "CAPÍTULO 02 • NOSSA BASE",
+      present: "Versículo",
       title: "Uma caminhada com propósito",
       description:
         "O amor verdadeiro é uma decisão diária e prática, muito mais do que um simples sentimento passageiro.",
@@ -98,7 +126,7 @@ export const SITE_CONFIG = {
     },
     gallery: {
       id: "girassol",
-      chapter: "CAPÍTULO 03 • GIRASSOL",
+      chapter: "CAPÍTULO 04 • GIRASSOL",
       present: "Girassol",
       title: "Um pouco da luz que você traz",
       description:
@@ -111,7 +139,7 @@ export const SITE_CONFIG = {
     },
     proposal: {
       id: "alianca",
-      chapter: "CAPÍTULO 04 • ALIANÇA",
+      chapter: "CAPÍTULO 05 • ALIANÇA",
       present: "Aliança",
       title: "E se o próximo capítulo for nosso?",
       description:
