@@ -7,9 +7,19 @@ import { DevocionalSection } from "@/components/sections/devocional-section";
 import { DevocionalBookSection } from "@/components/DevocionalBookSection";
 import { GirassolGallery } from "@/components/sections/girassol-gallery";
 import { ProposalFinale } from "@/components/sections/proposal-finale";
+import { useScratchProgress } from "@/context/ScratchProgressContext";
 import { CHAPTER_IDS, type ChapterId } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+/**
+ * Capítulos vinculados às 4 peças da raspadinha (via openChapterScratch):
+ * - #buque      -> Peça 1 (Buquê)
+ * - #girassol   -> Peça 2 (Girassol)
+ * - #versiculo  -> Peça 3 (Versículo)
+ * - #devocional -> Peça 4 (Devocional)
+ * Nota: #alianca possui fluxo próprio de Certificado de Compromisso (sem peça na raspadinha).
+ */
 
 function resolveChapterFromHash(hash: string): ChapterId {
   const normalized = hash.replace(/^#/, "").trim().toLowerCase();
@@ -35,11 +45,13 @@ function renderChapter(chapter: ChapterId) {
 
 export function ChapterExperience() {
   const reduceMotion = useReducedMotion();
+  const { openChapterScratch } = useScratchProgress();
   const [activeChapter, setActiveChapter] = useState<ChapterId | null>(null);
 
   useEffect(() => {
     const syncChapter = () => {
       const nextChapter = resolveChapterFromHash(window.location.hash);
+      openChapterScratch(nextChapter);
       setActiveChapter(nextChapter);
       window.scrollTo({ top: 0, behavior: "instant" });
     };
@@ -47,12 +59,21 @@ export function ChapterExperience() {
     syncChapter();
     window.addEventListener("hashchange", syncChapter);
     return () => window.removeEventListener("hashchange", syncChapter);
-  }, []);
+  }, [openChapterScratch]);
 
   return (
     <>
       <a className="skip-link" href={`#${activeChapter ?? "buque"}`}>
         Pular para o conteúdo
+      </a>
+      <a
+        href="#raspadinha"
+        onClick={() => {
+          if (activeChapter) openChapterScratch(activeChapter);
+        }}
+        className="fixed top-4 left-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#17131d]/80 px-3.5 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#E5CC9D] backdrop-blur-md transition-colors hover:border-amber-500/40 hover:bg-[#17131d]"
+      >
+        ← Raspadinha
       </a>
       <main className="experience-main">
         {activeChapter === null ? (

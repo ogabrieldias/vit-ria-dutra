@@ -1,0 +1,483 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+  type TouchEvent as ReactTouchEvent,
+} from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { Lock, Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useScratchProgress } from "@/context/ScratchProgressContext";
+import {
+  playFinalReveal,
+  playScratchTick,
+  playStepUnlock,
+  unlockAudioContext,
+} from "@/utils/scratchSound";
+
+gsap.registerPlugin(useGSAP);
+
+export const IMAGE_SRC = "/image-scrape.jpeg";
+
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const SCRATCH_THRESHOLD = 0.65;
+const CHECK_INTERVAL_MS = 120;
+const PIXEL_SAMPLE_STRIDE = 8;
+
+export type ScratchCardPieceProps = {
+  stepId: string;
+  index: number;
+  totalPieces?: number;
+  columns?: number;
+  rows?: number;
+  label?: string;
+  imageSrc?: string;
+  className?: string;
+  onReveal?: (stepId: string) => void;
+};
+
+type Point = { x: number; y: number; time: number };
+
+function drawMetallicSurface(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+): void {
+  ctx.save();
+  ctx.globalCompositeOperation = "source-over";
+
+  // Champagne-gold brushed metallic gradient
+  const baseGrad = ctx.createLinearGradient(0, 0, width, height);
+  baseGrad.addColorStop(0, "#b8923a");
+  baseGrad.addColorStop(0.28, "#e5cc9d");
+  baseGrad.addColorStop(0.54, "#c9a243");
+  baseGrad.addColorStop(0.78, "#ead6af");
+  baseGrad.addColorStop(1, "#9f7a2c");
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // Subtle soft specular sheen
+  const sheen = ctx.createRadialGradient(
+    width * 0.28,
+    height * 0.24,
+    width * 0.04,
+    width * 0.45,
+    height * 0.45,
+    Math.max(width, height) * 0.85,
+  );
+  sheen.addColorStop(0, "rgba(255, 248, 228, 0.34)");
+  sheen.addColorStop(0.5, "rgba(255, 248, 228, 0.06)");
+  sheen.addColorStop(1, "rgba(20, 16, 10, 0.22)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, width, height);
+
+  // Delicate diagonal foil texture lines
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.lineWidth = 1;
+  const step = 12;
+  for (let offset = -height; offset < width + height; offset += step) {
+    ctx.beginPath();
+    ctx.moveTo(offset, 0);
+    ctx.lineTo(offset + height * 0.6, height);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+export function ScratchCardPiece({
+  stepId,
+  index,
+  totalPieces = 4,
+  columns = 2,
+  rows,
+  label,
+  imageSrc = IMAGE_SRC,
+  className = "",
+  onReveal,
+}: ScratchCardPieceProps) {
+  const reduceMotion = useReducedMotion();
+  const {
+    steps,
+    completedCount,
+    isStepUnlocked,
+    isStepCompleted,
+    completeStep,
+  } = useScratchProgress();
+
+  const isUnlocked = isStepUnlocked(stepId);
+  const isCompleted = isStepCompleted(stepId);
+
+  const stepLabel =
+    steps.find((step) => step.id === stepId)?.label ??
+    label ??
+    `Parte ${String(index + 1).padStart(2, "0")}`;
+
+  const cols = Math.max(1, columns);
+  const computedRows = rows ?? Math.max(1, Math.ceil(totalPieces / cols));
+  const col = index % cols;
+  const row = Math.floor(index / cols);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const isDrawingRef = useRef(false);
+  const lastPointRef = useRef<Point | null>(null);
+  const lastCheckAtRef = useRef(0);
+  const hasTriggeredCompleteRef = useRef(false);
+
+  const [hasStartedScratching, setHasStartedScratching] = useState(false);
+  const [isRevealing, setIsRevealing] = useState(false);
+
+  // Reset completion guard if global progress is reset externally
+  useEffect(() => {
+    if (!isCompleted) {
+      hasTriggeredCompleteRef.current = false;
+    }
+  }, [isCompleted]);
+
+  useGSAP(
+    () => {
+      if (!isRevealing) return;
+
+      const canvas = canvasRef.current;
+      const glow = glowRef.current;
+      const container = containerRef.current;
+
+      const isLastRemainingPiece =
+        steps.length > 0 && completedCount >= steps.length - 1;
+
+      playStepUnlock();
+      if (isLastRemainingPiece) {
+        window.setTimeout(() => {
+          playFinalReveal();
+        }, 220);
+      }
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          setIsRevealing(false);
+          completeStep(stepId);
+          onReveal?.(stepId);
+        },
+      });
+
+      if (canvas) {
+        tl.to(canvas, {
+          autoAlpha: 0,
+          scale: reduceMotion ? 1 : 1.03,
+          duration: reduceMotion ? 0.2 : 0.44,
+          ease: "power2.out",
+        });
+      }
+
+      if (glow && !reduceMotion) {
+        tl.fromTo(
+          glow,
+          { autoAlpha: 0, scale: 0.96 },
+          {
+            autoAlpha: 0.9,
+            scale: 1,
+            duration: 0.26,
+            ease: "power2.out",
+            yoyo: true,
+            repeat: 1,
+          },
+          "<0.08",
+        );
+      }
+
+      if (container && !reduceMotion) {
+        tl.fromTo(
+          container,
+          { scale: 1 },
+          {
+            scale: 1.018,
+            duration: 0.22,
+            ease: "power2.out",
+            yoyo: true,
+            repeat: 1,
+          },
+          "<",
+        );
+      }
+    },
+    { scope: containerRef, dependencies: [isRevealing] },
+  );
+
+  // Initialize and resize responsive HiDPI canvas when piece is unlocked & uncompleted
+  useEffect(() => {
+    if (!isUnlocked || isCompleted) return;
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+
+    const setupCanvas = () => {
+      if (hasTriggeredCompleteRef.current) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawMetallicSurface(ctx, rect.width, rect.height);
+      gsap.set(canvas, { autoAlpha: 1, scale: 1 });
+    };
+
+    setupCanvas();
+
+    const observer = new ResizeObserver(() => {
+      setupCanvas();
+    });
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [isUnlocked, isCompleted]);
+
+  const checkScratchedProgress = useCallback(() => {
+    if (hasTriggeredCompleteRef.current) return;
+
+    const now = performance.now();
+    if (now - lastCheckAtRef.current < CHECK_INTERVAL_MS) return;
+    lastCheckAtRef.current = now;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+
+    const { width, height } = canvas;
+    if (width === 0 || height === 0) return;
+
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    let cleared = 0;
+    let sampled = 0;
+
+    for (let i = 3; i < pixels.length; i += 4 * PIXEL_SAMPLE_STRIDE) {
+      sampled++;
+      if (pixels[i] < 40) {
+        cleared++;
+      }
+    }
+
+    if (sampled > 0 && cleared / sampled >= SCRATCH_THRESHOLD) {
+      hasTriggeredCompleteRef.current = true;
+      isDrawingRef.current = false;
+      setIsRevealing(true);
+    }
+  }, []);
+
+  const scratchAt = useCallback(
+    (clientX: number, clientY: number) => {
+      if (!isUnlocked || isCompleted || hasTriggeredCompleteRef.current) return;
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const now = performance.now();
+
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) return;
+
+      if (!hasStartedScratching) {
+        setHasStartedScratching(true);
+      }
+
+      const prev = lastPointRef.current;
+      const brushRadius = Math.max(18, Math.min(rect.width, rect.height) * 0.12);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = brushRadius * 2;
+
+      if (prev) {
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        const dt = Math.max(1, now - prev.time);
+        const dist = Math.hypot(x - prev.x, y - prev.y);
+        const velocity = Math.min(1, dist / (dt * 1.4));
+        if (dist > 2) {
+          playScratchTick(velocity);
+        }
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, brushRadius, 0, Math.PI * 2);
+        ctx.fill();
+        playScratchTick(0.45);
+      }
+
+      ctx.restore();
+      lastPointRef.current = { x, y, time: now };
+      checkScratchedProgress();
+    },
+    [
+      isUnlocked,
+      isCompleted,
+      hasStartedScratching,
+      checkScratchedProgress,
+    ],
+  );
+
+  const handleMouseDown = (event: ReactMouseEvent<HTMLCanvasElement>) => {
+    if (!isUnlocked || isCompleted || hasTriggeredCompleteRef.current) return;
+    void unlockAudioContext();
+    isDrawingRef.current = true;
+    lastPointRef.current = null;
+    scratchAt(event.clientX, event.clientY);
+  };
+
+  const handleMouseMove = (event: ReactMouseEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current) return;
+    scratchAt(event.clientX, event.clientY);
+  };
+
+  const endScratch = () => {
+    isDrawingRef.current = false;
+    lastPointRef.current = null;
+    checkScratchedProgress();
+  };
+
+  const handleTouchStart = (event: ReactTouchEvent<HTMLCanvasElement>) => {
+    if (!isUnlocked || isCompleted || hasTriggeredCompleteRef.current) return;
+    void unlockAudioContext();
+    const touch = event.touches[0];
+    if (!touch) return;
+    isDrawingRef.current = true;
+    lastPointRef.current = null;
+    scratchAt(touch.clientX, touch.clientY);
+  };
+
+  const handleTouchMove = (event: ReactTouchEvent<HTMLCanvasElement>) => {
+    if (!isDrawingRef.current) return;
+    const touch = event.touches[0];
+    if (!touch) return;
+    scratchAt(touch.clientX, touch.clientY);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className={`relative overflow-hidden rounded-xl border border-white/10 bg-[#17131d] select-none ${className}`.trim()}
+      style={{ willChange: "transform" }}
+    >
+      {/* Proportional slice of the full surprise image */}
+      <div
+        className="pointer-events-none absolute top-0 left-0 select-none"
+        style={{
+          width: `${cols * 100}%`,
+          height: `${computedRows * 100}%`,
+          transform: `translate3d(-${(col / cols) * 100}%, -${(row / computedRows) * 100}%, 0)`,
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageSrc}
+          alt={`Peça ${index + 1} da foto surpresa`}
+          draggable={false}
+          className="h-full w-full object-cover"
+        />
+      </div>
+
+      {/* Subtle golden pulse overlay shown upon reveal */}
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 50%, rgba(229, 204, 157, 0.42), rgba(212, 175, 55, 0.14) 55%, transparent 80%)",
+          willChange: "transform, opacity",
+        }}
+      />
+
+      {/* Interactive Scratch Canvas when unlocked and not yet completed */}
+      {isUnlocked && !isCompleted && (
+        <div className="absolute inset-0">
+          <canvas
+            ref={canvasRef}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={endScratch}
+            onMouseLeave={endScratch}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={endScratch}
+            onTouchCancel={endScratch}
+            aria-label={`${stepLabel}: raspe para revelar esta parte`}
+            className="block h-full w-full cursor-crosshair touch-none"
+            style={{ touchAction: "none", willChange: "transform, opacity" }}
+          />
+
+          <AnimatePresence>
+            {!hasStartedScratching && (
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center"
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#211b17]/20 bg-[#211b17]/75 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#E5CC9D] backdrop-blur-sm">
+                  <Sparkles size={12} strokeWidth={1.6} aria-hidden="true" />
+                  Raspe aqui
+                </span>
+                <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-[#211b17]/80">
+                  {stepLabel}
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Locked overlay until corresponding gift NFC tag is scanned */}
+      <AnimatePresence>
+        {!isUnlocked && (
+          <motion.div
+            key="locked-overlay"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.28, ease: EASE_OUT }}
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0A0A0D]/78 px-3 text-center backdrop-blur-md"
+          >
+            <motion.span
+              initial={reduceMotion ? false : { scale: 0.92 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", duration: 0.4, bounce: 0 }}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[#b9b1bb]"
+              aria-hidden="true"
+            >
+              <Lock size={16} strokeWidth={1.35} />
+            </motion.span>
+            <span className="font-mono text-[0.64rem] uppercase tracking-[0.15em] text-[#E5CC9D]/80">
+              Bloqueado
+            </span>
+            <span className="text-[0.7rem] leading-snug text-[#b9b1bb]/75">
+              Aguardando próxima etapa
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

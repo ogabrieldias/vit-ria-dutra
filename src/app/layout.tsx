@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { ScratchProgressProvider } from "@/context/ScratchProgressContext";
 import { SITE_CONFIG } from "@/config/proposal";
 import "./globals.css";
 
@@ -39,7 +40,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geist.variable} ${instrumentSerif.variable} ${jetBrainsMono.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <ScratchProgressProvider>{children}</ScratchProgressProvider>
+      </body>
     </html>
   );
 }
