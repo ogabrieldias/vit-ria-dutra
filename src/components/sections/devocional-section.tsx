@@ -25,7 +25,7 @@ export function DevocionalSection() {
   const { devotional } = SITE_CONFIG.sections;
 
   return (
-    <section id="devocional" className="experience-section devotional-section" aria-labelledby="devotional-title">
+    <section id="versiculo" className="experience-section devotional-section" aria-labelledby="devotional-title">
       <div className="section-inner devotional-inner">
         <div className="devotional-rule" aria-hidden="true" />
         <motion.div

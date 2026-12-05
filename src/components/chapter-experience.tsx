@@ -21,7 +21,7 @@ function renderChapter(chapter: ChapterId) {
   switch (chapter) {
     case "buque":
       return <HeroBuque />;
-    case "devocional":
+    case "versiculo":
       return <DevocionalSection />;
     case "girassol":
       return <GirassolGallery />;

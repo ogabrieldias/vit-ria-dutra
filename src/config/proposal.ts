@@ -1,8 +1,8 @@
-export type ChapterId = "buque" | "devocional" | "girassol" | "alianca";
+export type ChapterId = "buque" | "versiculo" | "girassol" | "alianca";
 
 export const CHAPTER_IDS: readonly ChapterId[] = [
   "buque",
-  "devocional",
+  "versiculo",
   "girassol",
   "alianca",
 ];
@@ -36,7 +36,7 @@ type SiteSectionCopy = {
 /**
  * Mapeamento das músicas por capítulo/rota:
  * - #buque      (hero)       -> /audios/Pra Sempre Com Você - Jorge & Mateus.mp3
- * - #devocional (devotional) -> /audios/Rubel - Partilhar.mp3
+ * - #versiculo  (devotional) -> /audios/Rubel - Partilhar.mp3
  * - #girassol   (gallery)    -> /audios/Seu Astral - Jorge & Mateus.mp3
  * - #alianca    (proposal)   -> /audios/Aliança - Tribalistas.mp3
  */
@@ -84,7 +84,7 @@ export const SITE_CONFIG = {
       },
     },
     devotional: {
-      id: "devocional",
+      id: "versiculo",
       chapter: "CAPÍTULO 02 • DEVOCIONAL",
       present: "Devocional",
       title: "Uma caminhada com propósito",
