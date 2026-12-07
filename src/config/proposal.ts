@@ -3,7 +3,8 @@ export type ChapterId =
   | "versiculo"
   | "devocional"
   | "girassol"
-  | "alianca";
+  | "alianca"
+  | "certificado";
 
 export const CHAPTER_IDS: readonly ChapterId[] = [
   "buque",
@@ -11,6 +12,7 @@ export const CHAPTER_IDS: readonly ChapterId[] = [
   "devocional",
   "girassol",
   "alianca",
+  "certificado",
 ];
 
 export type ProposalPhoto = {

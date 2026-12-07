@@ -7,6 +7,7 @@ import { DevocionalSection } from "@/components/sections/devocional-section";
 import { DevocionalBookSection } from "@/components/DevocionalBookSection";
 import { GirassolGallery } from "@/components/sections/girassol-gallery";
 import { ProposalFinale } from "@/components/sections/proposal-finale";
+import { AllianceCertificate } from "@/components/alliance-certificate";
 import { useScratchProgress } from "@/context/ScratchProgressContext";
 import { CHAPTER_IDS, type ChapterId } from "@/config/proposal";
 
@@ -40,6 +41,8 @@ function renderChapter(chapter: ChapterId) {
       return <GirassolGallery />;
     case "alianca":
       return <ProposalFinale />;
+    case "certificado":
+      return <AllianceCertificate />;
   }
 }
 
@@ -51,7 +54,9 @@ export function ChapterExperience() {
   useEffect(() => {
     const syncChapter = () => {
       const nextChapter = resolveChapterFromHash(window.location.hash);
-      openChapterScratch(nextChapter);
+      if (nextChapter !== "certificado") {
+        openChapterScratch(nextChapter);
+      }
       setActiveChapter(nextChapter);
       window.scrollTo({ top: 0, behavior: "instant" });
     };

@@ -13,7 +13,6 @@ import { Heart, Lock, X } from "lucide-react";
 import { LiveCounter } from "@/components/live-counter";
 import { GoldParticles } from "@/components/gold-particles";
 import { AudioPlayer } from "@/components/audio-player";
-import { AllianceCertificate } from "@/components/alliance-certificate";
 import { SITE_CONFIG } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -375,35 +374,31 @@ export function ProposalFinale() {
         <div className="proposal-divider" aria-hidden="true"><span /></div>
         <AnimatePresence mode="wait" initial={false}>
           {acceptedInfo ? (
-            <div key="accepted-wrapper" className="w-full flex flex-col items-center">
-              <motion.article
-                key="accepted"
-                className="confirmation-card"
-                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.4, ease: EASE_OUT }}
-                aria-live="polite"
-                aria-labelledby="confirmation-title"
+            <motion.article
+              key="accepted"
+              className="confirmation-card"
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
+              aria-live="polite"
+              aria-labelledby="confirmation-title"
+            >
+              <GoldParticles active />
+              <span className="confirmation-mark" aria-hidden="true"><Heart size={18} strokeWidth={1.4} /></span>
+              <p className="eyebrow">{SITE_CONFIG.coupleNames} • UM NOVO CAPÍTULO COMEÇA</p>
+              <h2 id="confirmation-title" className="display-title confirmation-title">Compromisso Iniciado</h2>
+              <p className="confirmation-message">Um sim guardado com carinho, neste instante.</p>
+              <time className="confirmation-time" dateTime={acceptedInfo.timestamp.toISOString()}>
+                {acceptedInfo.timeLabel}
+              </time>
+              <p
+                onClick={handleSecretTap}
+                className="confirmation-date cursor-default select-none"
               >
-                <GoldParticles active />
-                <span className="confirmation-mark" aria-hidden="true"><Heart size={18} strokeWidth={1.4} /></span>
-                <p className="eyebrow">{SITE_CONFIG.coupleNames} • UM NOVO CAPÍTULO COMEÇA</p>
-                <h2 id="confirmation-title" className="display-title confirmation-title">Compromisso Iniciado</h2>
-                <p className="confirmation-message">Um sim guardado com carinho, neste instante.</p>
-                <time className="confirmation-time" dateTime={acceptedInfo.timestamp.toISOString()}>
-                  {acceptedInfo.timeLabel}
-                </time>
-                <p
-                  onClick={handleSecretTap}
-                  className="confirmation-date cursor-default select-none"
-                >
-                  {acceptedInfo.fullLabel}
-                </p>
-              </motion.article>
-
-              <AllianceCertificate />
-            </div>
+                {acceptedInfo.fullLabel}
+              </p>
+            </motion.article>
           ) : (
             <motion.div
               key="question"
