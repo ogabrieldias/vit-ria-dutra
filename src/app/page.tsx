@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Gift, Sparkles } from "lucide-react";
+import { ArrowUpRight, Feather, Gift, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { ChapterExperience } from "@/components/chapter-experience";
 import { ScratchPuzzleBoard } from "@/components/ScratchPuzzleBoard";
@@ -133,6 +133,28 @@ export default function Home() {
         <section aria-label="Tabuleiro da raspadinha progressiva">
           <ScratchPuzzleBoard />
         </section>
+
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: reduceMotion ? 0 : 0.14, ease: EASE_OUT }}
+          className="flex justify-center"
+        >
+          <Link
+            href="/#poesias"
+            onClick={() => setActiveHashChapter(true)}
+            className="group inline-flex min-h-[42px] items-center gap-2 rounded-full border border-white/[0.08] bg-[#17131d]/75 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-[#E5CC9D] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-md transition-[border-color,background-color,transform] duration-200 hover:border-amber-500/35 hover:bg-[#17131d] active:scale-[0.97]"
+          >
+            <Feather size={13} strokeWidth={1.6} aria-hidden="true" />
+            <span>Coletânea de Poesias</span>
+            <ArrowUpRight
+              size={13}
+              strokeWidth={1.6}
+              aria-hidden="true"
+              className="text-[#b9b1bb] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#E5CC9D]"
+            />
+          </Link>
+        </motion.div>
 
         {originRoute && (
           <section

@@ -8,6 +8,7 @@ import { DevocionalBookSection } from "@/components/DevocionalBookSection";
 import { GirassolGallery } from "@/components/sections/girassol-gallery";
 import { ProposalFinale } from "@/components/sections/proposal-finale";
 import { AllianceCertificate } from "@/components/alliance-certificate";
+import { PoemsSection } from "@/components/sections/poems-section";
 import { useScratchProgress } from "@/context/ScratchProgressContext";
 import { CHAPTER_IDS, type ChapterId } from "@/config/proposal";
 
@@ -43,6 +44,8 @@ function renderChapter(chapter: ChapterId) {
       return <ProposalFinale />;
     case "certificado":
       return <AllianceCertificate />;
+    case "poesias":
+      return <PoemsSection />;
   }
 }
 
@@ -54,7 +57,7 @@ export function ChapterExperience() {
   useEffect(() => {
     const syncChapter = () => {
       const nextChapter = resolveChapterFromHash(window.location.hash);
-      if (nextChapter !== "certificado") {
+      if (nextChapter !== "certificado" && nextChapter !== "poesias") {
         openChapterScratch(nextChapter);
       }
       setActiveChapter(nextChapter);
@@ -74,7 +77,13 @@ export function ChapterExperience() {
       <a
         href="#raspadinha"
         onClick={() => {
-          if (activeChapter) openChapterScratch(activeChapter);
+          if (
+            activeChapter &&
+            activeChapter !== "certificado" &&
+            activeChapter !== "poesias"
+          ) {
+            openChapterScratch(activeChapter);
+          }
         }}
         className="fixed top-4 left-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#17131d]/80 px-3.5 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#E5CC9D] backdrop-blur-md transition-colors hover:border-amber-500/40 hover:bg-[#17131d]"
       >
