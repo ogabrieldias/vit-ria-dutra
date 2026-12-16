@@ -11,6 +11,7 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 export function GirassolGallery() {
   const reduceMotion = useReducedMotion();
   const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
   const { gallery } = SITE_CONFIG.sections;
   const photos: readonly ProposalPhoto[] = SITE_CONFIG.photos;
 
@@ -27,6 +28,9 @@ export function GirassolGallery() {
           <h2 id="gallery-title" className="display-title gallery-title">{gallery.title}</h2>
           <p className="body-copy gallery-description">{gallery.description}</p>
           <AudioPlayer music={gallery.music} compact delay={0.16} className="gallery-music" />
+          <p className="mt-4 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#BCA6FF]/85">
+            Toque em uma fotografia para destacar
+          </p>
         </motion.header>
 
         <div className="photo-gallery" aria-label="Galeria de fotografias">
@@ -61,15 +65,25 @@ export function GirassolGallery() {
                 }}
               >
                 <span className="photo-frame">
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    fill
-                    sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 34vw"
-                    unoptimized
-                    className="photo-image"
-                    style={photo.objectPosition ? { objectPosition: photo.objectPosition } : undefined}
-                  />
+                  {failedImages[index] ? (
+                    <span className="photo-pending">
+                      <span className="photo-pending__sun" aria-hidden="true" />
+                      <span className="photo-pending__label">Memória preservada</span>
+                    </span>
+                  ) : (
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      sizes="(max-width: 700px) 90vw, (max-width: 1100px) 45vw, 34vw"
+                      unoptimized
+                      onError={() =>
+                        setFailedImages((prev) => ({ ...prev, [index]: true }))
+                      }
+                      className="photo-image"
+                      style={photo.objectPosition ? { objectPosition: photo.objectPosition } : undefined}
+                    />
+                  )}
                   <span className="photo-frame__number">0{index + 1}</span>
                 </span>
                 <span className="photo-caption">

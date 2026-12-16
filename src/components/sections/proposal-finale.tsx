@@ -115,12 +115,15 @@ function formatConfirmedDateTime(iso: string): {
     day: "2-digit",
     month: "long",
     year: "numeric",
+    timeZone: "America/Sao_Paulo",
   }).format(date);
 
   const timeLabel = new Intl.DateTimeFormat("pt-BR", {
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
     hourCycle: "h23",
+    timeZone: "America/Sao_Paulo",
   }).format(date);
 
   return {
@@ -151,6 +154,7 @@ export function ProposalFinale() {
   });
   const [sparks, setSparks] = useState<Spark[]>([]);
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isSyncingStatus, setIsSyncingStatus] = useState(true);
 
   // Secret creator reset modal state
   const [showResetModal, setShowResetModal] = useState(false);
@@ -200,6 +204,10 @@ export function ProposalFinale() {
         });
       } catch {
         // Keep localStorage cache silently if offline
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSyncingStatus(false);
+        }
       }
     };
 
@@ -373,7 +381,25 @@ export function ProposalFinale() {
 
         <div className="proposal-divider" aria-hidden="true"><span /></div>
         <AnimatePresence mode="wait" initial={false}>
-          {acceptedInfo ? (
+          {!acceptedInfo && isSyncingStatus ? (
+            <motion.div
+              key="syncing"
+              className="flex min-h-[240px] flex-col items-center justify-center gap-3 text-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: EASE_OUT }}
+              aria-live="polite"
+            >
+              <span
+                aria-hidden="true"
+                className="h-8 w-8 rounded-full border border-[#BCA6FF]/30 border-t-[#9671F6] animate-spin"
+              />
+              <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#DDD0FF]">
+                Sincronizando registro...
+              </span>
+            </motion.div>
+          ) : acceptedInfo ? (
             <motion.article
               key="accepted"
               className="confirmation-card"
@@ -417,7 +443,8 @@ export function ProposalFinale() {
                 onClick={confirm}
                 disabled={isConfirming}
               >
-                {proposal.acceptLabel} <Heart size={16} strokeWidth={1.5} aria-hidden="true" />
+                {isConfirming ? "Registrando..." : proposal.acceptLabel}{" "}
+                <Heart size={16} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <div className="no-zone" ref={noZoneRef} onPointerMove={handlePointerMove}>
                 <AnimatePresence>
@@ -519,10 +546,10 @@ export function ProposalFinale() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#17131d] p-6 shadow-2xl"
+              className="w-full max-w-sm rounded-2xl border border-[#BCA6FF]/20 bg-[#120d1d] p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-[#E5CC9D]">
+                <span className="inline-flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-[#BCA6FF]">
                   <Lock size={13} strokeWidth={1.6} aria-hidden="true" />
                   <span id="secret-reset-title">Reset Administrativo</span>
                 </span>
@@ -530,7 +557,7 @@ export function ProposalFinale() {
                   type="button"
                   onClick={() => setShowResetModal(false)}
                   aria-label="Fechar"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#b9b1bb] hover:bg-white/5 hover:text-[#f4f0eb] cursor-pointer"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#DDD0FF] hover:bg-[#4B2E83]/30 hover:text-[#F5F2FF] cursor-pointer"
                 >
                   <X size={15} />
                 </button>
@@ -542,7 +569,7 @@ export function ProposalFinale() {
                 value={resetSecretInput}
                 onChange={(e) => setResetSecretInput(e.target.value)}
                 placeholder="Digite a chave secreta"
-                className="mt-4 w-full rounded-xl border border-white/10 bg-[#0A0A0D] px-3.5 py-2.5 text-sm text-[#f4f0eb] placeholder:text-[#b9b1bb]/45 focus:border-amber-500/45 focus:outline-none"
+                className="mt-4 w-full rounded-xl border border-[#BCA6FF]/20 bg-[#08060f] px-3.5 py-2.5 text-sm text-[#F5F2FF] placeholder:text-[#DDD0FF]/45 focus:border-[#9671F6] focus:outline-none"
               />
 
               {resetError && (
@@ -555,14 +582,14 @@ export function ProposalFinale() {
                 <button
                   type="button"
                   onClick={() => setShowResetModal(false)}
-                  className="rounded-full border border-white/10 px-4 py-1.5 text-xs text-[#b9b1bb] hover:text-[#f4f0eb] cursor-pointer"
+                  className="min-h-[38px] rounded-full border border-[#BCA6FF]/20 px-4 py-1.5 text-xs text-[#DDD0FF] transition-colors hover:text-[#F5F2FF] active:scale-[0.97] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isResetting || !resetSecretInput.trim()}
-                  className="rounded-full border border-amber-500/45 bg-amber-500/20 px-4 py-1.5 text-xs font-medium text-[#E5CC9D] hover:bg-amber-500/30 disabled:opacity-45 cursor-pointer"
+                  className="min-h-[38px] rounded-full border border-[#9671F6]/50 bg-[#6C44D9]/30 px-4 py-1.5 text-xs font-medium text-[#F5F2FF] transition-colors hover:bg-[#6C44D9]/45 active:scale-[0.97] disabled:opacity-45 cursor-pointer"
                 >
                   {isResetting ? "Resetando..." : "Confirmar Reset"}
                 </button>

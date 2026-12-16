@@ -13,7 +13,7 @@ type Particle = {
   color: string;
 };
 
-const colors = ["#D4AF37", "#F2C94C", "#D8BFEA"];
+const colors = ["#6C44D9", "#9671F6", "#BCA6FF"];
 
 export function GoldParticles({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

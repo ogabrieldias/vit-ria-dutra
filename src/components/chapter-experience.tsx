@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { HeroBuque } from "@/components/sections/hero-buque";
 import { DevocionalSection } from "@/components/sections/devocional-section";
@@ -9,8 +10,9 @@ import { GirassolGallery } from "@/components/sections/girassol-gallery";
 import { ProposalFinale } from "@/components/sections/proposal-finale";
 import { AllianceCertificate } from "@/components/alliance-certificate";
 import { PoemsSection } from "@/components/sections/poems-section";
+import { SectionNavigation } from "@/components/section-navigation";
 import { useScratchProgress } from "@/context/ScratchProgressContext";
-import { CHAPTER_IDS, type ChapterId } from "@/config/proposal";
+import { CHAPTER_IDS, HASH_ALIASES, type ChapterId } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
@@ -18,16 +20,33 @@ const EASE_OUT = [0.23, 1, 0.32, 1] as const;
  * Capítulos vinculados às 4 peças da raspadinha (via openChapterScratch):
  * - #buque      -> Peça 1 (Buquê)
  * - #girassol   -> Peça 2 (Girassol)
- * - #versiculo  -> Peça 3 (Versículo)
+ * - #versiculo  -> Peça 3 (Versículo) (alias #versiculos)
  * - #devocional -> Peça 4 (Devocional)
- * Nota: #alianca possui fluxo próprio de Certificado de Compromisso (sem peça na raspadinha).
+ * #alianca, #certificado e #poemas (alias #poesias) operam de forma independente.
  */
-
 function resolveChapterFromHash(hash: string): ChapterId {
   const normalized = hash.replace(/^#/, "").trim().toLowerCase();
-  return CHAPTER_IDS.includes(normalized as ChapterId)
-    ? (normalized as ChapterId)
+  const aliased = HASH_ALIASES[normalized] ?? normalized;
+  return CHAPTER_IDS.includes(aliased as ChapterId)
+    ? (aliased as ChapterId)
     : "buque";
+}
+
+function subscribeToHash(onChange: () => void): () => void {
+  window.addEventListener("hashchange", onChange);
+  window.addEventListener("popstate", onChange);
+  return () => {
+    window.removeEventListener("hashchange", onChange);
+    window.removeEventListener("popstate", onChange);
+  };
+}
+
+function getClientChapterSnapshot(): ChapterId {
+  return resolveChapterFromHash(window.location.hash);
+}
+
+function getServerChapterSnapshot(): ChapterId | null {
+  return null;
 }
 
 function renderChapter(chapter: ChapterId) {
@@ -44,7 +63,7 @@ function renderChapter(chapter: ChapterId) {
       return <ProposalFinale />;
     case "certificado":
       return <AllianceCertificate />;
-    case "poesias":
+    case "poemas":
       return <PoemsSection />;
   }
 }
@@ -52,22 +71,19 @@ function renderChapter(chapter: ChapterId) {
 export function ChapterExperience() {
   const reduceMotion = useReducedMotion();
   const { openChapterScratch } = useScratchProgress();
-  const [activeChapter, setActiveChapter] = useState<ChapterId | null>(null);
+  const activeChapter = useSyncExternalStore(
+    subscribeToHash,
+    getClientChapterSnapshot,
+    getServerChapterSnapshot,
+  );
 
   useEffect(() => {
-    const syncChapter = () => {
-      const nextChapter = resolveChapterFromHash(window.location.hash);
-      if (nextChapter !== "certificado" && nextChapter !== "poesias") {
-        openChapterScratch(nextChapter);
-      }
-      setActiveChapter(nextChapter);
-      window.scrollTo({ top: 0, behavior: "instant" });
-    };
-
-    syncChapter();
-    window.addEventListener("hashchange", syncChapter);
-    return () => window.removeEventListener("hashchange", syncChapter);
-  }, [openChapterScratch]);
+    if (!activeChapter) return;
+    if (activeChapter !== "certificado" && activeChapter !== "poemas") {
+      openChapterScratch(activeChapter);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [activeChapter, openChapterScratch]);
 
   return (
     <>
@@ -80,15 +96,22 @@ export function ChapterExperience() {
           if (
             activeChapter &&
             activeChapter !== "certificado" &&
-            activeChapter !== "poesias"
+            activeChapter !== "poemas"
           ) {
             openChapterScratch(activeChapter);
           }
         }}
-        className="fixed top-4 left-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#17131d]/80 px-3.5 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#E5CC9D] backdrop-blur-md transition-colors hover:border-amber-500/40 hover:bg-[#17131d]"
+        className="group fixed top-4 left-4 z-30 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#BCA6FF]/20 bg-[#120d1d]/85 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#DDD0FF] shadow-[0_12px_32px_rgba(8,6,15,0.55),inset_0_1px_0_rgba(245,242,255,0.08)] backdrop-blur-md transition-[border-color,background-color,transform] duration-200 hover:border-[#9671F6]/50 hover:text-[#F5F2FF] active:scale-[0.97]"
       >
-        ← Raspadinha
+        <ArrowLeft
+          size={13}
+          strokeWidth={1.7}
+          aria-hidden="true"
+          className="text-[#BCA6FF] transition-transform duration-200 group-hover:-translate-x-0.5"
+        />
+        <span>Raspadinha</span>
       </a>
+      {activeChapter && <SectionNavigation currentChapter={activeChapter} />}
       <main className="experience-main">
         {activeChapter === null ? (
           <div className="chapter-boot" aria-busy="true" />
@@ -96,10 +119,10 @@ export function ChapterExperience() {
           <AnimatePresence mode="wait">
             <motion.div
               key={activeChapter}
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0 }}
-              transition={{ duration: 0.25, ease: EASE_OUT }}
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.28, ease: EASE_OUT }}
             >
               {renderChapter(activeChapter)}
             </motion.div>

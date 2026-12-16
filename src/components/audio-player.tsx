@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties } from "react";
-import { Disc3, Pause, Play } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { Disc3, Loader2, Pause, Play } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ChapterMusic } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+let activeGlobalAudio: HTMLAudioElement | null = null;
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -22,9 +24,8 @@ type AudioPlayerProps = {
 };
 
 /**
- * Local HTML5 audio player styled to match the chapter music panel.
- * Attempts immediate autoplay on mount and falls back to the first
- * user interaction if the browser blocks unmuted autoplay.
+ * Player de áudio local com trava global contra reprodução simultânea,
+ * tentativa de autoplay respeitando políticas do navegador e estados de loading/erro.
  */
 export function AudioPlayer({
   music,
@@ -37,6 +38,8 @@ export function AudioPlayer({
   const userPausedRef = useRef(false);
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -68,15 +71,20 @@ export function AudioPlayer({
     const removeInteractionListeners = () => {
       window.removeEventListener("pointerdown", handleFirstInteraction);
       window.removeEventListener("keydown", handleFirstInteraction);
-      window.removeEventListener("touchstart", handleFirstInteraction);
     };
 
     const attemptPlay = async () => {
       if (cancelled || userPausedRef.current) return;
       try {
+        if (activeGlobalAudio && activeGlobalAudio !== audio) {
+          activeGlobalAudio.pause();
+          activeGlobalAudio.currentTime = 0;
+        }
+        activeGlobalAudio = audio;
         await audio.play();
         if (!cancelled) {
           setIsPlaying(true);
+          setIsLoading(false);
           setAutoplayBlocked(false);
           removeInteractionListeners();
         }
@@ -101,18 +109,27 @@ export function AudioPlayer({
       if (Number.isFinite(audio.duration)) {
         setDuration(audio.duration);
       }
+      setIsLoading(false);
+      setHasError(false);
       setCurrentTime(0);
       applyStartAt();
     };
 
+    const onCanPlay = () => {
+      if (!cancelled) setIsLoading(false);
+    };
+
+    const onWaiting = () => {
+      if (!cancelled) setIsLoading(true);
+    };
+
     const onTimeUpdate = () => {
-      if (!cancelled) {
-        setCurrentTime(audio.currentTime);
-      }
+      if (!cancelled) setCurrentTime(audio.currentTime);
     };
 
     const onPlay = () => {
       if (!cancelled) {
+        setIsLoading(false);
         setIsPlaying(true);
         setAutoplayBlocked(false);
         removeInteractionListeners();
@@ -120,19 +137,27 @@ export function AudioPlayer({
     };
 
     const onPause = () => {
+      if (!cancelled) setIsPlaying(false);
+    };
+
+    const onError = () => {
       if (!cancelled) {
+        setIsLoading(false);
         setIsPlaying(false);
+        setHasError(true);
       }
     };
 
     audio.addEventListener("loadedmetadata", onLoadedMetadata);
+    audio.addEventListener("canplay", onCanPlay);
+    audio.addEventListener("waiting", onWaiting);
     audio.addEventListener("timeupdate", onTimeUpdate);
     audio.addEventListener("play", onPlay);
     audio.addEventListener("pause", onPause);
+    audio.addEventListener("error", onError);
 
     window.addEventListener("pointerdown", handleFirstInteraction, { passive: true });
     window.addEventListener("keydown", handleFirstInteraction, { passive: true });
-    window.addEventListener("touchstart", handleFirstInteraction, { passive: true });
 
     void attemptPlay();
 
@@ -140,31 +165,41 @@ export function AudioPlayer({
       cancelled = true;
       removeInteractionListeners();
       audio.removeEventListener("loadedmetadata", onLoadedMetadata);
+      audio.removeEventListener("canplay", onCanPlay);
+      audio.removeEventListener("waiting", onWaiting);
       audio.removeEventListener("timeupdate", onTimeUpdate);
       audio.removeEventListener("play", onPlay);
       audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("error", onError);
       audio.pause();
       audio.currentTime = 0;
       audio.removeAttribute("src");
       audio.load();
-      if (audioRef.current === audio) {
-        audioRef.current = null;
-      }
+      if (activeGlobalAudio === audio) activeGlobalAudio = null;
+      if (audioRef.current === audio) audioRef.current = null;
     };
   }, [encodedSrc, startAt]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || hasError) return;
 
     if (audio.paused) {
       userPausedRef.current = false;
+      if (activeGlobalAudio && activeGlobalAudio !== audio) {
+        activeGlobalAudio.pause();
+        activeGlobalAudio.currentTime = 0;
+      }
+      activeGlobalAudio = audio;
+      setIsLoading(audio.readyState < 2);
       void audio.play().catch(() => {
+        setIsLoading(false);
         setAutoplayBlocked(true);
       });
     } else {
       userPausedRef.current = true;
       audio.pause();
+      if (activeGlobalAudio === audio) activeGlobalAudio = null;
     }
   };
 
@@ -182,11 +217,11 @@ export function AudioPlayer({
 
   return (
     <motion.div
-      className={`music-panel ${compact ? "music-panel--compact" : ""} ${className}`.trim()}
-      initial={reduceMotion ? false : { opacity: 0, y: 14, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      className={`music-panel ${isPlaying ? "music-panel--playing" : ""} ${compact ? "music-panel--compact" : ""} ${className}`.trim()}
+      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.65,
+        duration: 0.55,
         delay: reduceMotion ? 0 : delay,
         ease: EASE_OUT,
       }}
@@ -207,19 +242,56 @@ export function AudioPlayer({
           </div>
         </div>
 
-        <button
+        <motion.button
           type="button"
           className="audio-toggle"
           onClick={togglePlay}
+          disabled={hasError}
+          whileTap={reduceMotion || hasError ? undefined : { scale: 0.94 }}
+          transition={{ type: "spring", duration: 0.28, bounce: 0 }}
           aria-pressed={isPlaying}
-          aria-label={isPlaying ? `Pausar ${music.title}` : `Tocar ${music.title}`}
+          aria-label={
+            hasError
+              ? `Áudio indisponível: ${music.title}`
+              : isPlaying
+                ? `Pausar ${music.title}`
+                : `Tocar ${music.title}`
+          }
         >
-          {isPlaying ? (
-            <Pause size={15} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <Play size={15} strokeWidth={1.75} className="audio-toggle__play-icon" aria-hidden="true" />
-          )}
-        </button>
+          <AnimatePresence mode="wait" initial={false}>
+            {isLoading && isPlaying ? (
+              <motion.span
+                key="loading"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.12 }}
+              >
+                <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+              </motion.span>
+            ) : isPlaying ? (
+              <motion.span
+                key="pause"
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.14, ease: EASE_OUT }}
+              >
+                <Pause size={15} strokeWidth={1.75} aria-hidden="true" />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="play"
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.14, ease: EASE_OUT }}
+              >
+                <Play size={15} strokeWidth={1.75} className="audio-toggle__play-icon" aria-hidden="true" />
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </motion.button>
       </div>
 
       <div className="audio-progress">
@@ -230,7 +302,7 @@ export function AudioPlayer({
           step={0.1}
           value={duration > 0 ? currentTime : 0}
           onChange={handleSeek}
-          disabled={duration <= 0}
+          disabled={duration <= 0 || hasError}
           aria-label={`Progresso de ${music.title}`}
           className="audio-scrubber"
           style={{ "--progress": `${progressPercent}%` } as CSSProperties}
@@ -242,12 +314,20 @@ export function AudioPlayer({
       </div>
 
       {!compact && (
-        <span className="music-panel__footer">
-          {autoplayBlocked
-            ? "TOQUE NA TELA PARA OUVIR"
-            : isPlaying
-              ? "TOCANDO AGORA"
-              : "TRILHA SONORA DO MOMENTO"}
+        <span className="music-panel__footer inline-flex items-center gap-2">
+          {autoplayBlocked && !hasError && (
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-[#9671F6]"
+            />
+          )}
+          {hasError
+            ? "ÁUDIO INDISPONÍVEL NO MOMENTO"
+            : autoplayBlocked
+              ? "TOQUE NA TELA PARA OUVIR"
+              : isPlaying
+                ? "TOCANDO AGORA"
+                : "TRILHA SONORA DO MOMENTO"}
         </span>
       )}
     </motion.div>

@@ -51,13 +51,13 @@ function drawMetallicSurface(
   ctx.save();
   ctx.globalCompositeOperation = "source-over";
 
-  // Champagne-gold brushed metallic gradient
+  // Violet-lavender brushed metallic foil gradient
   const baseGrad = ctx.createLinearGradient(0, 0, width, height);
-  baseGrad.addColorStop(0, "#b8923a");
-  baseGrad.addColorStop(0.28, "#e5cc9d");
-  baseGrad.addColorStop(0.54, "#c9a243");
-  baseGrad.addColorStop(0.78, "#ead6af");
-  baseGrad.addColorStop(1, "#9f7a2c");
+  baseGrad.addColorStop(0, "#4B2E83");
+  baseGrad.addColorStop(0.28, "#9671F6");
+  baseGrad.addColorStop(0.54, "#6C44D9");
+  baseGrad.addColorStop(0.78, "#BCA6FF");
+  baseGrad.addColorStop(1, "#4B2E83");
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, width, height);
 
@@ -70,9 +70,9 @@ function drawMetallicSurface(
     height * 0.45,
     Math.max(width, height) * 0.85,
   );
-  sheen.addColorStop(0, "rgba(255, 248, 228, 0.34)");
-  sheen.addColorStop(0.5, "rgba(255, 248, 228, 0.06)");
-  sheen.addColorStop(1, "rgba(20, 16, 10, 0.22)");
+  sheen.addColorStop(0, "rgba(245, 242, 255, 0.32)");
+  sheen.addColorStop(0.5, "rgba(221, 208, 255, 0.08)");
+  sheen.addColorStop(1, "rgba(8, 6, 15, 0.28)");
   ctx.fillStyle = sheen;
   ctx.fillRect(0, 0, width, height);
 
@@ -133,6 +133,7 @@ export function ScratchCardPiece({
 
   const [hasStartedScratching, setHasStartedScratching] = useState(false);
   const [isRevealing, setIsRevealing] = useState(false);
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
 
   // Reset completion guard if global progress is reset externally
   useEffect(() => {
@@ -376,9 +377,21 @@ export function ScratchCardPiece({
   return (
     <div
       ref={containerRef}
-      className={`relative overflow-hidden rounded-xl border border-white/10 bg-[#17131d] select-none ${className}`.trim()}
+      className={`relative overflow-hidden rounded-xl border bg-[#120d1d] select-none transition-[border-color,box-shadow] duration-300 ${
+        isUnlocked && !isCompleted
+          ? "border-[#9671F6]/45 shadow-[inset_0_0_0_1px_rgba(188,166,255,0.2),0_12px_28px_-12px_rgba(75,46,131,0.65)]"
+          : "border-[#BCA6FF]/15 shadow-[inset_0_1px_0_rgba(245,242,255,0.05)]"
+      } ${className}`.trim()}
       style={{ willChange: "transform" }}
     >
+      {/* Subtle loading state while photo decodes */}
+      {!isImageLoaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-br from-[#120d1d] via-[#4B2E83]/25 to-[#08060f]"
+        />
+      )}
+
       {/* Proportional slice of the full surprise image */}
       <div
         className="pointer-events-none absolute top-0 left-0 select-none"
@@ -393,18 +406,21 @@ export function ScratchCardPiece({
           src={imageSrc}
           alt={`Peça ${index + 1} da foto surpresa`}
           draggable={false}
-          className="h-full w-full object-cover"
+          onLoad={() => setIsImageLoaded(true)}
+          className={`h-full w-full object-cover transition-opacity duration-300 ${
+            isImageLoaded ? "opacity-100" : "opacity-0"
+          }`}
         />
       </div>
 
-      {/* Subtle golden pulse overlay shown upon reveal */}
+      {/* Subtle violet pulse overlay shown upon reveal */}
       <div
         ref={glowRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(229, 204, 157, 0.42), rgba(212, 175, 55, 0.14) 55%, transparent 80%)",
+            "radial-gradient(circle at 50% 50%, rgba(188, 166, 255, 0.44), rgba(108, 68, 217, 0.18) 55%, transparent 80%)",
           willChange: "transform, opacity",
         }}
       />
@@ -436,11 +452,11 @@ export function ScratchCardPiece({
                 transition={{ duration: 0.22, ease: EASE_OUT }}
                 className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-center"
               >
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#211b17]/20 bg-[#211b17]/75 px-3 py-1 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#E5CC9D] backdrop-blur-sm">
-                  <Sparkles size={12} strokeWidth={1.6} aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BCA6FF]/35 bg-[#08060f]/82 px-3 py-1.5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#F5F2FF] shadow-[0_8px_20px_rgba(8,6,15,0.45)] backdrop-blur-sm">
+                  <Sparkles size={12} strokeWidth={1.6} aria-hidden="true" className="text-[#BCA6FF]" />
                   Raspe aqui
                 </span>
-                <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-[#211b17]/80">
+                <span className="rounded-full bg-[#4B2E83]/85 px-2.5 py-0.5 font-mono text-[0.58rem] font-medium uppercase tracking-[0.12em] text-[#F5F2FF]">
                   {stepLabel}
                 </span>
               </motion.div>
@@ -458,21 +474,21 @@ export function ScratchCardPiece({
             animate={{ opacity: 1, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.28, ease: EASE_OUT }}
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0A0A0D]/78 px-3 text-center backdrop-blur-md"
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#08060f]/82 px-3 text-center backdrop-blur-md"
           >
             <motion.span
               initial={reduceMotion ? false : { scale: 0.92 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", duration: 0.4, bounce: 0 }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-[#b9b1bb]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#BCA6FF]/20 bg-[#4B2E83]/25 text-[#DDD0FF]"
               aria-hidden="true"
             >
               <Lock size={16} strokeWidth={1.35} />
             </motion.span>
-            <span className="font-mono text-[0.64rem] uppercase tracking-[0.15em] text-[#E5CC9D]/80">
+            <span className="font-mono text-[0.64rem] uppercase tracking-[0.15em] text-[#BCA6FF]">
               Bloqueado
             </span>
-            <span className="text-[0.7rem] leading-snug text-[#b9b1bb]/75">
+            <span className="text-[0.7rem] leading-snug text-[#DDD0FF]/80">
               Aguardando próxima etapa
             </span>
           </motion.div>

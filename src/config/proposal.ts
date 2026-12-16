@@ -5,7 +5,7 @@ export type ChapterId =
   | "girassol"
   | "alianca"
   | "certificado"
-  | "poesias";
+  | "poemas";
 
 export const CHAPTER_IDS: readonly ChapterId[] = [
   "buque",
@@ -14,8 +14,18 @@ export const CHAPTER_IDS: readonly ChapterId[] = [
   "girassol",
   "alianca",
   "certificado",
-  "poesias",
+  "poemas",
 ];
+
+/**
+ * Aliases aceitos para garantir retrocompatibilidade entre tags NFC:
+ * - #poesias -> poemas
+ * - #versiculos -> versiculo
+ */
+export const HASH_ALIASES: Record<string, ChapterId> = {
+  poesias: "poemas",
+  versiculos: "versiculo",
+};
 
 export type ProposalPhoto = {
   src: string;

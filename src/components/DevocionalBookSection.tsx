@@ -1,15 +1,67 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { BookOpen, Bookmark, BookmarkCheck } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { SITE_CONFIG } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const BOOKMARK_STORAGE_KEY = "devocional-bookmark:v1";
+
+const bookmarkListeners = new Set<() => void>();
+
+function readBookmarkSnapshot(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(BOOKMARK_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function getServerBookmarkSnapshot(): boolean {
+  return false;
+}
+
+function subscribeBookmark(callback: () => void): () => void {
+  bookmarkListeners.add(callback);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === BOOKMARK_STORAGE_KEY || event.key === null) {
+      callback();
+    }
+  };
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+  return () => {
+    bookmarkListeners.delete(callback);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
+}
+
+function toggleBookmarkPersisted(nextValue: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (nextValue) {
+      window.localStorage.setItem(BOOKMARK_STORAGE_KEY, "1");
+    } else {
+      window.localStorage.removeItem(BOOKMARK_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  bookmarkListeners.forEach((listener) => listener());
+}
 
 export function DevocionalBookSection() {
   const reduceMotion = useReducedMotion();
-  const [isMarked, setIsMarked] = useState(false);
+  const isMarked = useSyncExternalStore(
+    subscribeBookmark,
+    readBookmarkSnapshot,
+    getServerBookmarkSnapshot,
+  );
   const { devocionalBook } = SITE_CONFIG;
 
   return (
@@ -39,18 +91,18 @@ export function DevocionalBookSection() {
             </h1>
           </header>
 
-          <article className="devocional-book-card relative overflow-hidden rounded-2xl border border-amber-500/20 bg-[#17131d]/75 backdrop-blur-md px-6 py-8 sm:px-10 sm:py-10">
+          <article className="devocional-book-card relative overflow-hidden rounded-2xl border border-[#9671F6]/30 bg-[#120d1d]/85 backdrop-blur-md px-6 py-8 sm:px-10 sm:py-10">
             <div className="devocional-book-card__glow" aria-hidden="true" />
 
             <div className="relative z-10 flex flex-col items-center text-center">
               <span
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-amber-500/25 bg-amber-500/[0.06] text-[#E5CC9D]"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#BCA6FF]/30 bg-[#4B2E83]/35 text-[#DDD0FF]"
                 aria-hidden="true"
               >
                 <BookOpen size={20} strokeWidth={1.25} />
               </span>
 
-              <p className="mt-6 max-w-[46ch] font-sans text-[clamp(0.95rem,1.25vw,1.06rem)] leading-[1.85] text-[#f4f0eb]/85">
+              <p className="mt-6 max-w-[46ch] font-sans text-[clamp(0.95rem,1.25vw,1.06rem)] leading-[1.85] text-[#F5F2FF]/90">
                 {devocionalBook.dedication}
               </p>
 
@@ -61,23 +113,40 @@ export function DevocionalBookSection() {
               <div className="w-full flex flex-col items-center">
                 <motion.button
                   type="button"
-                  onClick={() => setIsMarked((prev) => !prev)}
+                  onClick={() => toggleBookmarkPersisted(!isMarked)}
                   aria-expanded={isMarked}
                   aria-controls="devocional-bookmark-note"
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                  whileHover={reduceMotion ? undefined : { y: -1 }}
                   transition={{ type: "spring", duration: 0.35, bounce: 0 }}
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors duration-200 cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[inset_0_1px_0_rgba(245,242,255,0.08)] transition-colors duration-200 cursor-pointer ${
                     isMarked
-                      ? "border-amber-500/45 bg-amber-500/15 text-[#E5CC9D]"
-                      : "border-white/10 bg-white/[0.04] text-[#f4f0eb] hover:border-amber-500/30 hover:bg-amber-500/[0.08]"
+                      ? "border-[#9671F6]/60 bg-[#6C44D9]/30 text-[#F5F2FF]"
+                      : "border-[#BCA6FF]/20 bg-[#4B2E83]/25 text-[#DDD0FF] hover:border-[#9671F6]/45 hover:text-[#F5F2FF]"
                   }`}
                 >
-                  {isMarked ? (
-                    <BookmarkCheck size={16} strokeWidth={1.4} aria-hidden="true" />
-                  ) : (
-                    <Bookmark size={16} strokeWidth={1.4} aria-hidden="true" />
-                  )}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {isMarked ? (
+                      <motion.span
+                        key="checked"
+                        initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        transition={{ duration: 0.14, ease: EASE_OUT }}
+                      >
+                        <BookmarkCheck size={16} strokeWidth={1.4} aria-hidden="true" />
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key="unchecked"
+                        initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.9 }}
+                        transition={{ duration: 0.14, ease: EASE_OUT }}
+                      >
+                        <Bookmark size={16} strokeWidth={1.4} aria-hidden="true" />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                   <span>
                     {isMarked ? devocionalBook.markedLabel : devocionalBook.buttonLabel}
                   </span>
@@ -100,12 +169,12 @@ export function DevocionalBookSection() {
                           : { opacity: 0, y: -6 }
                       }
                       transition={{ duration: 0.32, ease: EASE_OUT }}
-                      className="mt-5 w-full rounded-xl border border-amber-500/20 bg-[#0A0A0D]/60 px-5 py-4 text-center"
+                      className="mt-5 w-full rounded-xl border border-[#9671F6]/30 bg-[#08060f]/75 px-5 py-4 text-center"
                     >
-                      <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#D4AF37]">
+                      <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#BCA6FF]">
                         Propósito • {SITE_CONFIG.coupleNames}
                       </p>
-                      <p className="mt-2.5 font-serif text-[clamp(1.12rem,2vw,1.35rem)] leading-[1.55] text-[#D8BFEA] text-pretty">
+                      <p className="mt-2.5 font-serif text-[clamp(1.12rem,2vw,1.35rem)] leading-[1.55] text-[#DDD0FF] text-pretty">
                         “{devocionalBook.prayerOrNote}”
                       </p>
                     </motion.div>

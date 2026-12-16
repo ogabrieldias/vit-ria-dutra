@@ -13,10 +13,17 @@ export type Poem = {
  */
 export const POEMS: readonly Poem[] = [
   {
-    id: "primeiro-olhar",
+    id: "encontro-no-caminho",
+    title: "Duas almas no mesmo caminho",
+    subtitle: "O começo de tudo • Escrito para você",
+    date: "Nosso encontro",
+    verses: `Não faz muito tempo que nem nos conhecíamos. Éramos apenas duas almas andando sem nos vermos. E então, um dia, sem qualquer aviso prévio, nos encontramos no mesmo caminho. Às vezes, dizem que certos encontros mudam a vida — este é um deles. É estranho, eu sei: quanto mais eu te conheço, mais eu me esqueço de como era a minha vida sem você. Você me faz uma pessoa melhor e, por isso, sou grato a você.`,
+  },
+  {
+    id: "junho-1880-encontro",
     title: "Quando o silêncio virou casa",
-    subtitle: "Texto modelo I • Substitua pelo seu poema",
-    date: "07 de maio",
+    subtitle: "Memória do nosso encontro",
+    date: "08 de junho de 1880",
     verses: `Não foi preciso nenhum grande discurso,
 bastou a calma do seu jeito de chegar,
 para o tempo desacelerar no pulso
@@ -28,25 +35,10 @@ descobri que amar também é descansar —
 de que é ao seu lado que eu quero ficar.`,
   },
   {
-    id: "tres-dobras",
-    title: "Cordão de três dobras",
-    subtitle: "Texto modelo II • Substitua pelo seu poema",
-    date: "Nossa base",
-    verses: `Se o dia pesar e o vento tentar dobrar,
-haverá sempre duas mãos para sustentar,
-uma oração silenciosa antes de dormir
-e a paz de saber para onde ir.
-
-Não é sobre dias perfeitos sem estação,
-mas sobre escolher o mesmo chão,
-guardar sua mão dentro da minha
-e caminhar juntos em cada manhã.`,
-  },
-  {
-    id: "luz-de-girassol",
+    id: "junho-1924-girassol",
     title: "Onde mora a sua luz",
-    subtitle: "Texto modelo III • Substitua pelo seu poema",
-    date: "Para o nosso começo",
+    subtitle: "Ano de publicação de Vinte poemas de amor • Para o nosso futuro",
+    date: "1924",
     verses: `Como o girassol conhece a direção do dia,
 meu pensamento sempre encontra o seu sorriso —
 simples, verdadeiro, feito poesia
