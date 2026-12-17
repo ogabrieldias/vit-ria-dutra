@@ -10,11 +10,18 @@ import { GirassolGallery } from "@/components/sections/girassol-gallery";
 import { ProposalFinale } from "@/components/sections/proposal-finale";
 import { AllianceCertificate } from "@/components/alliance-certificate";
 import { PoemsSection } from "@/components/sections/poems-section";
-import { SectionNavigation } from "@/components/section-navigation";
+import { SectionNavigation, useChaptersNavAuth } from "@/components/section-navigation";
 import { useScratchProgress } from "@/context/ScratchProgressContext";
 import { CHAPTER_IDS, HASH_ALIASES, type ChapterId } from "@/config/proposal";
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+const SCRATCH_CHAPTER_IDS: ReadonlySet<ChapterId> = new Set([
+  "buque",
+  "versiculo",
+  "devocional",
+  "girassol",
+]);
 
 /**
  * Capítulos vinculados às 4 peças da raspadinha (via openChapterScratch):
@@ -70,6 +77,7 @@ function renderChapter(chapter: ChapterId) {
 
 export function ChapterExperience() {
   const reduceMotion = useReducedMotion();
+  const isNavAuthenticated = useChaptersNavAuth();
   const { openChapterScratch } = useScratchProgress();
   const activeChapter = useSyncExternalStore(
     subscribeToHash,
@@ -77,9 +85,14 @@ export function ChapterExperience() {
     getServerChapterSnapshot,
   );
 
+  const showScratchButton =
+    !isNavAuthenticated &&
+    activeChapter !== null &&
+    SCRATCH_CHAPTER_IDS.has(activeChapter);
+
   useEffect(() => {
     if (!activeChapter) return;
-    if (activeChapter !== "certificado" && activeChapter !== "poemas") {
+    if (SCRATCH_CHAPTER_IDS.has(activeChapter)) {
       openChapterScratch(activeChapter);
     }
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -90,27 +103,21 @@ export function ChapterExperience() {
       <a className="skip-link" href={`#${activeChapter ?? "buque"}`}>
         Pular para o conteúdo
       </a>
-      <a
-        href="#raspadinha"
-        onClick={() => {
-          if (
-            activeChapter &&
-            activeChapter !== "certificado" &&
-            activeChapter !== "poemas"
-          ) {
-            openChapterScratch(activeChapter);
-          }
-        }}
-        className="group fixed top-4 left-4 z-30 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#BCA6FF]/20 bg-[#120d1d]/85 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#DDD0FF] shadow-[0_12px_32px_rgba(8,6,15,0.55),inset_0_1px_0_rgba(245,242,255,0.08)] backdrop-blur-md transition-[border-color,background-color,transform] duration-200 hover:border-[#9671F6]/50 hover:text-[#F5F2FF] active:scale-[0.97]"
-      >
-        <ArrowLeft
-          size={13}
-          strokeWidth={1.7}
-          aria-hidden="true"
-          className="text-[#BCA6FF] transition-transform duration-200 group-hover:-translate-x-0.5"
-        />
-        <span>Raspadinha</span>
-      </a>
+      {showScratchButton && activeChapter && (
+        <a
+          href="#raspadinha"
+          onClick={() => openChapterScratch(activeChapter)}
+          className="apple-glass group fixed top-4 left-4 z-30 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#BCA6FF]/22 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#DDD0FF] transition-[border-color,color,transform] duration-200 hover:border-[#9671F6]/55 hover:text-[#F5F2FF] active:scale-[0.97]"
+        >
+          <ArrowLeft
+            size={13}
+            strokeWidth={1.7}
+            aria-hidden="true"
+            className="text-[#BCA6FF] transition-transform duration-200 group-hover:-translate-x-0.5"
+          />
+          <span>Raspadinha</span>
+        </a>
+      )}
       {activeChapter && <SectionNavigation currentChapter={activeChapter} />}
       <main className="experience-main">
         {activeChapter === null ? (

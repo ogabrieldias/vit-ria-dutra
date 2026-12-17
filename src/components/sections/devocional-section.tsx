@@ -23,6 +23,7 @@ const itemVariants = {
 export function DevocionalSection() {
   const reduceMotion = useReducedMotion();
   const { devotional } = SITE_CONFIG.sections;
+  const verseStanzas = SITE_CONFIG.verse.text.split(/\n\s*\n/);
 
   return (
     <section id="versiculo" className="experience-section devotional-section" aria-labelledby="devotional-title">
@@ -36,8 +37,15 @@ export function DevocionalSection() {
         >
           <motion.p className="eyebrow" variants={itemVariants}>{devotional.chapter}</motion.p>
           <motion.blockquote className="verse-block" variants={itemVariants}>
-            <p className="devotional-kicker">Uma palavra para guardar</p>
-            <p className="verse-text">“{SITE_CONFIG.verse.text}”</p>
+            <p className="devotional-kicker">Uma palavra do pote para guardar</p>
+            <div className="space-y-4">
+              {verseStanzas.map((stanza, index) => (
+                <p key={index} className="verse-text whitespace-pre-line">
+                  {index === 0 ? `“${stanza}` : stanza}
+                  {index === verseStanzas.length - 1 ? "”" : ""}
+                </p>
+              ))}
+            </div>
             <cite className="verse-reference">{SITE_CONFIG.verse.reference}</cite>
           </motion.blockquote>
           <motion.div className="devotional-reflection-block" variants={itemVariants}>

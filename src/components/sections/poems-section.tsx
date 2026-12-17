@@ -213,20 +213,28 @@ export function PoemsSection() {
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                     transition={{ type: "spring", duration: 0.28, bounce: 0 }}
                     aria-current={isActive ? "true" : undefined}
-                    className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                    className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                       isActive
-                        ? "border-[#9671F6]/60 bg-[#6C44D9]/30 text-[#F5F2FF] shadow-[inset_0_1px_0_rgba(245,242,255,0.1)]"
+                        ? "border-[#9671F6]/60 text-[#F5F2FF]"
                         : "border-[#BCA6FF]/15 bg-[#120d1d]/75 text-[#DDD0FF] hover:border-[#9671F6]/45 hover:text-[#F5F2FF]"
                     }`}
                   >
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <span className="max-w-[140px] truncate">{poem.title}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="poem-selector-pill"
+                        transition={{ type: "spring", duration: 0.34, bounce: 0 }}
+                        className="absolute inset-0 rounded-full bg-[#6C44D9]/32 shadow-[inset_0_1px_0_rgba(245,242,255,0.14)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="relative z-10 max-w-[140px] truncate">{poem.title}</span>
                     {isPoemFav && (
                       <BookmarkCheck
                         size={11}
                         strokeWidth={1.6}
                         aria-hidden="true"
-                        className="shrink-0 text-[#9671F6]"
+                        className="relative z-10 shrink-0 text-[#BCA6FF]"
                       />
                     )}
                   </motion.button>
@@ -236,7 +244,7 @@ export function PoemsSection() {
           </div>
 
           {/* Editorial Poem Card */}
-          <article className="devocional-book-card relative overflow-hidden rounded-2xl border border-[#9671F6]/30 bg-[#120d1d]/85 px-6 py-8 backdrop-blur-md sm:px-11 sm:py-11">
+          <article className="apple-glass devocional-book-card relative overflow-hidden rounded-2xl border border-[#9671F6]/30 px-6 py-8 sm:px-11 sm:py-11">
             <div className="devocional-book-card__glow" aria-hidden="true" />
 
             <AnimatePresence mode="wait">
@@ -245,7 +253,7 @@ export function PoemsSection() {
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.3, ease: EASE_OUT }}
+                transition={{ type: "spring", duration: 0.36, bounce: 0 }}
                 className="relative z-10 flex flex-col items-center text-center"
               >
                 <span
@@ -271,8 +279,12 @@ export function PoemsSection() {
                   <span />
                 </div>
 
-                <div className="w-full max-w-[42ch] whitespace-pre-line font-serif text-[clamp(1.18rem,2.4vw,1.46rem)] leading-[1.76] tracking-[-0.005em] text-[#F5F2FF]/92 text-pretty">
-                  {currentPoem.verses}
+                <div className="w-full max-w-[42ch] space-y-5 font-serif text-[clamp(1.16rem,2.35vw,1.44rem)] leading-[1.72] tracking-[-0.005em] text-[#F5F2FF]/92 text-pretty">
+                  {currentPoem.verses.split(/\n\s*\n/).map((stanza, idx) => (
+                    <p key={idx} className="whitespace-pre-line">
+                      {stanza}
+                    </p>
+                  ))}
                 </div>
 
                 {/* Tactile Actions: Bookmark & Copy Excerpt */}
@@ -283,11 +295,10 @@ export function PoemsSection() {
                     aria-pressed={isFavorited}
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                     transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-                    className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] transition-colors cursor-pointer ${
-                      isFavorited
-                        ? "border-[#9671F6]/60 bg-[#6C44D9]/30 text-[#F5F2FF]"
-                        : "border-[#BCA6FF]/20 bg-[#4B2E83]/20 text-[#DDD0FF] hover:border-[#9671F6]/45 hover:text-[#F5F2FF]"
-                    }`}
+                    className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] transition-colors cursor-pointer ${isFavorited
+                      ? "border-[#9671F6]/60 bg-[#6C44D9]/30 text-[#F5F2FF]"
+                      : "border-[#BCA6FF]/20 bg-[#4B2E83]/20 text-[#DDD0FF] hover:border-[#9671F6]/45 hover:text-[#F5F2FF]"
+                      }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
                       {isFavorited ? (

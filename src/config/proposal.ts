@@ -78,14 +78,26 @@ export const SITE_CONFIG = {
   startDate: "2026-05-07T21:40:00-03:00",
   verse: {
     reference: "Eclesiastes 4:9-12",
-    text: "É melhor serem dois do que um, porque maior é a recompensa do trabalho de duas pessoas. Se caírem, um levantará o outro. Mas pobre do homem que cai e não tem quem o levante! Além do mais, se dois dormirem juntos, vão manter‑se aquecidos. Como, porém, manter‑se aquecido sozinho? Um homem sozinho pode ser vencido, mas dois conseguem defender‑se. Um cordão de três dobras não se rompe com facilidade.",
+    text: `É melhor serem dois do que um,
+porque maior é a recompensa do trabalho de duas pessoas.
+
+Se caírem, um levantará o outro.
+Mas pobre do homem que cai e não tem quem o levante!
+
+Além do mais, se dois dormirem juntos, vão manter‑se aquecidos.
+Como, porém, manter‑se aquecido sozinho?
+
+Um homem sozinho pode ser vencido,
+mas dois conseguem defender‑se.
+Um cordão de três dobras não se rompe com facilidade.`,
   },
   devocionalBook: {
     id: "devocional",
-    badge: "CAPÍTULO 03 • NOSSA CAMINHADA DIÁRIA",
+    badge: "CAPÍTULO 03 • LIVRO DE DEVOCIONAL",
     title: "Para caminharmos juntos na Palavra",
-    dedication:
-      "Escolhi este devocional para que cada dia tenha um instante nosso de pausa, oração e propósito — construindo uma fé viva e um amor que cresce com raízes firmes.",
+    dedication: `Este livro é um convite para os nossos dias.
+
+Quero que tenhamos um tempo simples de pausa, leitura e oração a dois — construindo uma fé viva e um amor com raízes firmes.`,
     buttonLabel: "Marcar início da nossa leitura",
     markedLabel: "Nosso 1º devocional marcado",
     prayerOrNote:
@@ -107,7 +119,7 @@ export const SITE_CONFIG = {
     {
       src: "/foto3.jpeg",
       alt: "Gabriel dando um beijo carinhoso no rosto de Vitória",
-      caption: "Nosso jeito simples de ser",
+      caption: "Nosso jeito simples",
       objectPosition: "50% 24%",
     },
   ] satisfies readonly [ProposalPhoto, ProposalPhoto, ProposalPhoto],
@@ -118,7 +130,7 @@ export const SITE_CONFIG = {
       present: "Buquê",
       title: "Uma história para ler devagar",
       description:
-        "Cada detalhe foi pensado para você. Ouça nossa música e guarde com carinho o começo deste momento.",
+        "Que bom ter você aqui esta noite. Aperte o play e aproveite com calma este primeiro instante pensado para nós.",
       music: {
         title: "Pra Sempre Com Você",
         artist: "Jorge & Mateus",
@@ -127,11 +139,11 @@ export const SITE_CONFIG = {
     },
     devotional: {
       id: "versiculo",
-      chapter: "CAPÍTULO 02 • NOSSA BASE",
+      chapter: "CAPÍTULO 02 • POTE DE VERSÍCULOS",
       present: "Versículo",
-      title: "Uma caminhada com propósito",
+      title: "Nossa base em três dobras",
       description:
-        "O amor verdadeiro é uma decisão diária e prática, muito mais do que um simples sentimento passageiro.",
+        "O amor verdadeiro não vive apenas de dias fáceis. Ele é uma escolha diária de cuidado, apoio e presença.",
       music: {
         title: "Partilhar",
         artist: "Rubel",
@@ -144,7 +156,7 @@ export const SITE_CONFIG = {
       present: "Girassol",
       title: "Um pouco da luz que você traz",
       description:
-        "O girassol acompanha a luz com simplicidade. Há presenças que fazem o mesmo: tornam os dias mais claros só por estarem por perto.",
+        "Como o girassol acompanha a luz com simplicidade, você torna os meus dias mais claros só por estar por perto.",
       music: {
         title: "Seu Astral",
         artist: "Jorge & Mateus",

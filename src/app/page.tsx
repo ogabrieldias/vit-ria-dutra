@@ -6,6 +6,7 @@ import { ArrowUpRight, Feather, Gift, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { ChapterExperience } from "@/components/chapter-experience";
 import { ScratchPuzzleBoard } from "@/components/ScratchPuzzleBoard";
+import { SectionNavigation } from "@/components/section-navigation";
 import { useScratchProgress } from "@/context/ScratchProgressContext";
 import {
   CHAPTER_IDS,
@@ -22,37 +23,37 @@ const GIFT_ROUTES: ReadonlyArray<{
   title: string;
   subtitle: string;
 }> = [
-  {
-    id: "buque",
-    chapter: "01",
-    title: "Buquê",
-    subtitle: "O início da nossa história",
-  },
-  {
-    id: "versiculo",
-    chapter: "02",
-    title: "Versículo",
-    subtitle: "Eclesiastes 4:9-12",
-  },
-  {
-    id: "devocional",
-    chapter: "03",
-    title: "Devocional",
-    subtitle: "Nossa caminhada diária",
-  },
-  {
-    id: "girassol",
-    chapter: "04",
-    title: "Girassol",
-    subtitle: "Um pouco da sua luz",
-  },
-  {
-    id: "alianca",
-    chapter: "05",
-    title: "Aliança",
-    subtitle: "O próximo capítulo",
-  },
-];
+    {
+      id: "buque",
+      chapter: "01",
+      title: "Buquê",
+      subtitle: "O início da nossa história",
+    },
+    {
+      id: "versiculo",
+      chapter: "02",
+      title: "Versículo",
+      subtitle: "Eclesiastes 4:9-12",
+    },
+    {
+      id: "devocional",
+      chapter: "03",
+      title: "Devocional",
+      subtitle: "Nossa caminhada diária",
+    },
+    {
+      id: "girassol",
+      chapter: "04",
+      title: "Girassol",
+      subtitle: "Um pouco da sua luz",
+    },
+    {
+      id: "alianca",
+      chapter: "05",
+      title: "Aliança",
+      subtitle: "O próximo capítulo",
+    },
+  ];
 
 function isChapterHash(hash: string): boolean {
   const normalized = hash.replace(/^#/, "").trim().toLowerCase();
@@ -80,7 +81,7 @@ function getServerHashChapterSnapshot(): null {
 
 export default function Home() {
   const reduceMotion = useReducedMotion();
-  const { originChapterId } = useScratchProgress();
+  const { originChapterId, isAllCompleted } = useScratchProgress();
   const activeHashChapter = useSyncExternalStore(
     subscribeHashMode,
     getClientHashChapterSnapshot,
@@ -121,7 +122,7 @@ export default function Home() {
     : null;
 
   return (
-    <main className="relative min-h-[100dvh] overflow-x-clip bg-[#08060f] px-4 pt-10 pb-14 sm:px-10 sm:py-16">
+    <main className="relative min-h-[100dvh] overflow-x-clip bg-[#08060f] px-4 pt-20 pb-14 sm:px-10 sm:pt-24 sm:pb-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
@@ -131,6 +132,7 @@ export default function Home() {
         }}
       />
       <div className="grain-overlay" aria-hidden="true" />
+      <SectionNavigation currentChapter="raspadinha" />
 
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col gap-9 sm:gap-12">
         <motion.header
@@ -147,7 +149,7 @@ export default function Home() {
             Revele cada parte da nossa história
           </h1>
           <p className="body-copy mx-auto mt-3.5 max-w-xl text-center">
-            Cada tag NFC dos presentes libera uma nova parte da imagem para você
+            Cada presente com tag NFC libera uma parte desta foto para você
             raspar. Seu progresso fica salvo automaticamente.
           </p>
         </motion.header>
@@ -161,26 +163,28 @@ export default function Home() {
           <ScratchPuzzleBoard />
         </motion.section>
 
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: reduceMotion ? 0 : 0.14, ease: EASE_OUT }}
-          className="flex justify-center"
-        >
-          <Link
-            href="/#poemas"
-            className="group inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#BCA6FF]/20 bg-[#120d1d]/80 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-[#DDD0FF] shadow-[0_12px_30px_rgba(8,6,15,0.5),inset_0_1px_0_rgba(245,242,255,0.06)] backdrop-blur-md transition-[border-color,background-color,transform] duration-200 hover:border-[#9671F6]/50 hover:text-[#F5F2FF] active:scale-[0.97]"
+        {isAllCompleted && (
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: reduceMotion ? 0 : 0.14, ease: EASE_OUT }}
+            className="flex justify-center"
           >
-            <Feather size={13} strokeWidth={1.6} aria-hidden="true" className="text-[#BCA6FF]" />
-            <span>Coletânea de Poemas</span>
-            <ArrowUpRight
-              size={13}
-              strokeWidth={1.6}
-              aria-hidden="true"
-              className="text-[#BCA6FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F2FF]"
-            />
-          </Link>
-        </motion.div>
+            <Link
+              href="/#poemas"
+              className="apple-glass group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#BCA6FF]/22 px-4.5 py-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-[#DDD0FF] transition-[border-color,color,transform] duration-200 hover:border-[#9671F6]/55 hover:text-[#F5F2FF] active:scale-[0.97]"
+            >
+              <Feather size={13} strokeWidth={1.6} aria-hidden="true" className="text-[#BCA6FF]" />
+              <span>Coletânea de Poemas</span>
+              <ArrowUpRight
+                size={13}
+                strokeWidth={1.6}
+                aria-hidden="true"
+                className="text-[#BCA6FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F2FF]"
+              />
+            </Link>
+          </motion.div>
+        )}
 
         {originRoute && (
           <motion.section
@@ -207,7 +211,7 @@ export default function Home() {
               <nav aria-label="Capítulo atual do presente">
                 <Link
                   href={`/#${originRoute.id}`}
-                  className="group flex min-h-[72px] items-center justify-between gap-4 rounded-xl border border-[#BCA6FF]/15 bg-[#120d1d]/80 px-5 py-4 shadow-[0_18px_48px_-16px_rgba(8,6,15,0.7),inset_0_1px_0_rgba(245,242,255,0.06)] backdrop-blur-md transition-[border-color,background-color,transform,box-shadow] duration-200 hover:border-[#9671F6]/50 hover:bg-[#120d1d] active:scale-[0.985]"
+                  className="apple-glass group flex min-h-[72px] items-center justify-between gap-4 rounded-xl border border-[#BCA6FF]/20 px-5 py-4 transition-[border-color,transform,box-shadow] duration-200 hover:border-[#9671F6]/55 active:scale-[0.985]"
                 >
                   <div className="min-w-0">
                     <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-[#9671F6]">

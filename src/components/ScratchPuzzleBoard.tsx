@@ -188,7 +188,7 @@ export function ScratchPuzzleBoard({
       className={`w-full max-w-2xl mx-auto flex flex-col gap-4 ${className}`.trim()}
     >
       {/* Discreet Status & Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BCA6FF]/15 bg-[#120d1d]/85 px-4 py-2.5 shadow-[0_14px_38px_-14px_rgba(8,6,15,0.7),inset_0_1px_0_rgba(245,242,255,0.06)] backdrop-blur-md">
+      <div className="apple-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BCA6FF]/18 px-4 py-2.5">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-1.5" aria-label="Progresso das etapas">
             {steps.map((step) => {

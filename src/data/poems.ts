@@ -17,7 +17,18 @@ export const POEMS: readonly Poem[] = [
     title: "Duas almas no mesmo caminho",
     subtitle: "O começo de tudo • Escrito para você",
     date: "Nosso encontro",
-    verses: `Não faz muito tempo que nem nos conhecíamos. Éramos apenas duas almas andando sem nos vermos. E então, um dia, sem qualquer aviso prévio, nos encontramos no mesmo caminho. Às vezes, dizem que certos encontros mudam a vida — este é um deles. É estranho, eu sei: quanto mais eu te conheço, mais eu me esqueço de como era a minha vida sem você. Você me faz uma pessoa melhor e, por isso, sou grato a você.`,
+    verses: `Não faz muito tempo que nem nos conhecíamos.
+Éramos apenas duas almas andando sem nos vermos.
+
+E então, um dia, sem qualquer aviso prévio,
+nos encontramos no mesmo caminho.
+Às vezes, dizem que certos encontros mudam a vida —
+este é um deles.
+
+É estranho, eu sei:
+quanto mais eu te conheço,
+mais eu me esqueço de como era a minha vida sem você.
+Você me faz uma pessoa melhor e, por isso, sou grato a você.`,
   },
   {
     id: "junho-1880-encontro",

@@ -336,7 +336,7 @@ export function AllianceCertificate() {
           </header>
 
           {/* Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#BCA6FF]/15 bg-[#120d1d]/85 px-3.5 py-2.5 shadow-[0_14px_38px_-14px_rgba(8,6,15,0.75),inset_0_1px_0_rgba(245,242,255,0.06)] backdrop-blur-md">
+          <div className="apple-glass flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#BCA6FF]/18 px-3.5 py-2.5">
             {/* Mode Toggle: Pen vs Pan */}
             <div className="flex items-center gap-1.5">
               <button
