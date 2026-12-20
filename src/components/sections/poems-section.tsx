@@ -175,23 +175,23 @@ export function PoemsSection() {
           {/* Poem Selector Tabs & Reading Progress */}
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between gap-3 px-1">
-              <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-[#BCA6FF] tabular-nums">
+              <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-lavender tabular-nums">
                 Leitura {String(activeIndex + 1).padStart(2, "0")} /{" "}
                 {String(totalPoems).padStart(2, "0")}
               </span>
               {favorites.length > 0 && (
-                <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#DDD0FF] tabular-nums">
+                <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-muted tabular-nums">
                   {favorites.length} favorita{favorites.length > 1 ? "s" : ""}
                 </span>
               )}
             </div>
 
             <div
-              className="h-[2px] w-full overflow-hidden rounded-full bg-[#BCA6FF]/15"
+              className="h-[2px] w-full overflow-hidden rounded-full bg-lavender/15"
               aria-hidden="true"
             >
               <motion.div
-                className="h-full origin-left bg-[#6C44D9]"
+                className="h-full origin-left bg-violet"
                 initial={false}
                 animate={{ scaleX: progressFraction }}
                 transition={{ duration: 0.35, ease: EASE_OUT }}
@@ -215,15 +215,15 @@ export function PoemsSection() {
                     aria-current={isActive ? "true" : undefined}
                     className={`relative inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                       isActive
-                        ? "border-[#9671F6]/60 text-[#F5F2FF]"
-                        : "border-[#BCA6FF]/15 bg-[#120d1d]/75 text-[#DDD0FF] hover:border-[#9671F6]/45 hover:text-[#F5F2FF]"
+                        ? "border-orchid/60 text-mist"
+                        : "border-lavender/15 bg-surface/75 text-muted hover:border-orchid/45 hover:text-mist"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="poem-selector-pill"
                         transition={{ type: "spring", duration: 0.34, bounce: 0 }}
-                        className="absolute inset-0 rounded-full bg-[#6C44D9]/32 shadow-[inset_0_1px_0_rgba(245,242,255,0.14)]"
+                        className="absolute inset-0 rounded-full bg-violet/32 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--mist)_14%,transparent)]"
                         aria-hidden="true"
                       />
                     )}
@@ -234,7 +234,7 @@ export function PoemsSection() {
                         size={11}
                         strokeWidth={1.6}
                         aria-hidden="true"
-                        className="relative z-10 shrink-0 text-[#BCA6FF]"
+                        className="relative z-10 shrink-0 text-lavender"
                       />
                     )}
                   </motion.button>
@@ -244,7 +244,7 @@ export function PoemsSection() {
           </div>
 
           {/* Editorial Poem Card */}
-          <article className="apple-glass devocional-book-card relative overflow-hidden rounded-2xl border border-[#9671F6]/30 px-6 py-8 sm:px-11 sm:py-11">
+          <article className="apple-glass devocional-book-card relative overflow-hidden rounded-2xl border border-orchid/30 px-6 py-8 sm:px-11 sm:py-11">
             <div className="devocional-book-card__glow" aria-hidden="true" />
 
             <AnimatePresence mode="wait">
@@ -257,21 +257,21 @@ export function PoemsSection() {
                 className="relative z-10 flex flex-col items-center text-center"
               >
                 <span
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#BCA6FF]/30 bg-[#4B2E83]/35 text-[#DDD0FF]"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-lavender/30 bg-plum/35 text-muted"
                   aria-hidden="true"
                 >
                   <Feather size={18} strokeWidth={1.3} />
                 </span>
 
                 {(currentPoem.subtitle || currentPoem.date) && (
-                  <p className="mt-5 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-[#BCA6FF]">
+                  <p className="mt-5 font-mono text-[0.62rem] uppercase tracking-[0.18em] text-lavender">
                     {[currentPoem.date, currentPoem.subtitle]
                       .filter(Boolean)
                       .join(" • ")}
                   </p>
                 )}
 
-                <h2 className="mt-3 font-serif text-[clamp(1.85rem,4.2vw,2.9rem)] leading-[1.08] tracking-[-0.02em] text-[#F5F2FF] text-balance">
+                <h2 className="mt-3 font-serif text-[clamp(1.85rem,4.2vw,2.9rem)] leading-[1.08] tracking-[-0.02em] text-mist text-balance">
                   {currentPoem.title}
                 </h2>
 
@@ -279,7 +279,7 @@ export function PoemsSection() {
                   <span />
                 </div>
 
-                <div className="w-full max-w-[42ch] space-y-5 font-serif text-[clamp(1.16rem,2.35vw,1.44rem)] leading-[1.72] tracking-[-0.005em] text-[#F5F2FF]/92 text-pretty">
+                <div className="w-full max-w-[42ch] space-y-5 font-serif text-[clamp(1.16rem,2.35vw,1.44rem)] leading-[1.72] tracking-[-0.005em] text-mist/92 text-pretty">
                   {currentPoem.verses.split(/\n\s*\n/).map((stanza, idx) => (
                     <p key={idx} className="whitespace-pre-line">
                       {stanza}
@@ -296,8 +296,8 @@ export function PoemsSection() {
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                     transition={{ type: "spring", duration: 0.3, bounce: 0 }}
                     className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] transition-colors cursor-pointer ${isFavorited
-                      ? "border-[#9671F6]/60 bg-[#6C44D9]/30 text-[#F5F2FF]"
-                      : "border-[#BCA6FF]/20 bg-[#4B2E83]/20 text-[#DDD0FF] hover:border-[#9671F6]/45 hover:text-[#F5F2FF]"
+                      ? "border-orchid/60 bg-violet/30 text-mist"
+                      : "border-lavender/20 bg-plum/20 text-muted hover:border-orchid/45 hover:text-mist"
                       }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -331,14 +331,14 @@ export function PoemsSection() {
                     onClick={() => void handleCopyPoem(currentPoem)}
                     whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                     transition={{ type: "spring", duration: 0.3, bounce: 0 }}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#BCA6FF]/20 bg-[#4B2E83]/20 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] text-[#DDD0FF] transition-colors hover:border-[#9671F6]/45 hover:text-[#F5F2FF] cursor-pointer"
+                    className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-lavender/20 bg-plum/20 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] text-muted transition-colors hover:border-orchid/45 hover:text-mist cursor-pointer"
                   >
                     {isCopied ? (
-                      <Check size={14} strokeWidth={1.6} aria-hidden="true" className="text-[#BCA6FF]" />
+                      <Check size={14} strokeWidth={1.6} aria-hidden="true" className="text-lavender" />
                     ) : (
                       <Copy size={14} strokeWidth={1.5} aria-hidden="true" />
                     )}
-                    <span className={isCopied ? "text-[#F5F2FF]" : ""}>
+                    <span className={isCopied ? "text-mist" : ""}>
                       {isCopied ? "Poesia copiada" : "Copiar texto"}
                     </span>
                   </motion.button>
@@ -346,26 +346,26 @@ export function PoemsSection() {
 
                 {/* Pagination Controls inside Card */}
                 {totalPoems > 1 && (
-                  <div className="mt-7 flex w-full items-center justify-between gap-3 border-t border-[#BCA6FF]/15 pt-5">
+                  <div className="mt-7 flex w-full items-center justify-between gap-3 border-t border-lavender/15 pt-5">
                     <button
                       type="button"
                       onClick={() =>
                         setActiveIndex((prev) => (prev - 1 + totalPoems) % totalPoems)
                       }
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#BCA6FF]/20 bg-[#4B2E83]/20 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] text-[#DDD0FF] transition-colors hover:border-[#9671F6]/45 hover:text-[#F5F2FF] active:scale-[0.97] cursor-pointer"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-lavender/20 bg-plum/20 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] text-muted transition-colors hover:border-orchid/45 hover:text-mist active:scale-[0.97] cursor-pointer"
                     >
                       <ArrowLeft size={13} strokeWidth={1.6} aria-hidden="true" />
                       <span>Anterior</span>
                     </button>
 
-                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.16em] text-[#BCA6FF]/80">
+                    <span className="font-mono text-[0.6rem] uppercase tracking-[0.16em] text-lavender/80">
                       {SITE_CONFIG.coupleNames}
                     </span>
 
                     <button
                       type="button"
                       onClick={() => setActiveIndex((prev) => (prev + 1) % totalPoems)}
-                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-[#9671F6]/50 bg-[#6C44D9]/25 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] text-[#F5F2FF] transition-colors hover:bg-[#6C44D9]/40 active:scale-[0.97] cursor-pointer"
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-orchid/50 bg-violet/25 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-[0.13em] text-mist transition-colors hover:bg-violet/40 active:scale-[0.97] cursor-pointer"
                     >
                       <span>Próxima</span>
                       <ArrowRight size={13} strokeWidth={1.6} aria-hidden="true" />

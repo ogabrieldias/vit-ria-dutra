@@ -318,7 +318,7 @@ export function AudioPlayer({
           {autoplayBlocked && !hasError && (
             <span
               aria-hidden="true"
-              className="h-1.5 w-1.5 rounded-full bg-[#9671F6]"
+              className="h-1.5 w-1.5 rounded-full bg-orchid"
             />
           )}
           {hasError
