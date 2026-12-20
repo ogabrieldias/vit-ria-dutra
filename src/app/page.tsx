@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Feather, Gift, Sparkles } from "lucide-react";
+import { ArrowUpRight, Feather, Gift } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { ChapterExperience } from "@/components/chapter-experience";
 import { ScratchPuzzleBoard } from "@/components/ScratchPuzzleBoard";
@@ -134,16 +134,17 @@ export default function Home() {
       <div className="grain-overlay" aria-hidden="true" />
       <SectionNavigation currentChapter="raspadinha" />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col gap-9 sm:gap-12">
+      <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col gap-8 sm:gap-11">
         <motion.header
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.52, ease: EASE_OUT }}
           className="text-center"
         >
-          <p className="eyebrow inline-flex items-center gap-2 uppercase tracking-[0.2em]">
-            <Sparkles size={13} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
+          <p className="eyebrow inline-flex items-center gap-3 uppercase tracking-[0.2em]">
+            <span aria-hidden="true" className="hidden h-px w-8 bg-gradient-to-r from-transparent to-lavender/60 sm:block" />
             {SITE_CONFIG.coupleNames} • Surpresa Progressiva
+            <span aria-hidden="true" className="hidden h-px w-8 bg-gradient-to-l from-transparent to-lavender/60 sm:block" />
           </p>
           <h1 className="display-title mt-4 text-[clamp(2.2rem,6.5vw,4.5rem)] leading-[1.02] tracking-[-0.03em] text-balance">
             Revele cada parte da nossa história
@@ -172,7 +173,7 @@ export default function Home() {
           >
             <Link
               href="/#poemas"
-              className="apple-glass group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-lavender/22 px-4.5 py-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-muted transition-[border-color,color,transform] duration-200 hover:border-orchid/55 hover:text-mist active:scale-[0.97]"
+              className="group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-lavender/25 bg-plum/25 px-4.5 py-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-muted transition-[border-color,color,transform] duration-200 hover:border-orchid/55 hover:text-mist active:scale-[0.97]"
             >
               <Feather size={13} strokeWidth={1.6} aria-hidden="true" className="text-lavender" />
               <span>Coletânea de Poemas</span>
@@ -211,7 +212,7 @@ export default function Home() {
               <nav aria-label="Capítulo atual do presente">
                 <Link
                   href={`/#${originRoute.id}`}
-                  className="apple-glass group flex min-h-[72px] items-center justify-between gap-4 rounded-xl border border-lavender/20 px-5 py-4 transition-[border-color,transform,box-shadow] duration-200 hover:border-orchid/55 active:scale-[0.985]"
+                  className="group flex min-h-[72px] items-center justify-between gap-4 rounded-xl border border-lavender/20 bg-surface/70 px-5 py-4 transition-[border-color,transform,box-shadow] duration-200 hover:border-orchid/55 active:scale-[0.985]"
                 >
                   <div className="min-w-0">
                     <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-orchid">

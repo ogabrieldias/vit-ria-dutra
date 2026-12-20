@@ -94,6 +94,7 @@ export function ScratchPuzzleBoard({
           {
             borderRadius: "0px",
             borderColor: "transparent",
+            borderWidth: 0,
             duration: reduceMotion ? 0.15 : 0.55,
           },
           "<",
@@ -186,10 +187,10 @@ export function ScratchPuzzleBoard({
   return (
     <div
       ref={boardRef}
-      className={`w-full max-w-2xl mx-auto flex flex-col gap-4 ${className}`.trim()}
+      className={`w-full max-w-2xl mx-auto flex flex-col gap-5 ${className}`.trim()}
     >
       {/* Discreet Status & Controls Bar */}
-      <div className="apple-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border border-lavender/18 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-lavender/12 px-1 pb-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-1.5" aria-label="Progresso das etapas">
             {steps.map((step) => {
@@ -274,52 +275,69 @@ export function ScratchPuzzleBoard({
         </div>
       </div>
 
-      {/* Puzzle Frame & Responsive Grid */}
-      <div
-        ref={frameRef}
-        className={`relative overflow-hidden rounded-2xl border border-lavender/15 bg-deep p-2 sm:p-2.5 shadow-[0_24px_70px_-18px_color-mix(in_srgb,var(--deep)_80%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--mist)_6%,transparent)] ${aspectClassName}`.trim()}
-        style={{ willChange: "transform" }}
-      >
+      {/* Placa do presente: borda metálica, passe-partout e moldura da imagem */}
+      <div className="relative rounded-[1.75rem] bg-gradient-to-b from-lavender/45 via-orchid/12 to-lavender/25 p-px shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--deep)_85%,transparent)]">
         <div
-          ref={frameGlowRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 rounded-2xl opacity-0"
-          style={{
-            boxShadow: "inset 0 0 42px color-mix(in srgb, var(--orchid) 22%, transparent)",
-          }}
-        />
-        <div
-          ref={shimmerSweepRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -skew-x-12 opacity-0"
+          className="pointer-events-none absolute -top-12 -inset-x-8 -z-10 h-44"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--lavender) 22%, transparent) 50%, transparent 100%)",
+              "radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--orchid) 20%, transparent), transparent 70%)",
           }}
         />
+        <div className="relative overflow-hidden rounded-[calc(1.75rem-1px)] bg-surface p-3.5 sm:p-4">
+          <div className="grain-overlay" aria-hidden="true" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 border-t border-l border-lavender/45" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 border-t border-r border-lavender/45" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 border-b border-l border-lavender/45" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 right-1.5 h-2 w-2 border-b border-r border-lavender/45" />
+            <div
+              ref={frameRef}
+              className={`relative overflow-hidden rounded-2xl border border-lavender/15 bg-deep p-2 sm:p-2.5 shadow-[0_24px_70px_-18px_color-mix(in_srgb,var(--deep)_80%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--mist)_6%,transparent)] ${aspectClassName}`.trim()}
+              style={{ willChange: "transform" }}
+            >
+              <div
+                ref={frameGlowRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 rounded-2xl opacity-0"
+                style={{
+                  boxShadow: "inset 0 0 42px color-mix(in srgb, var(--orchid) 22%, transparent)",
+                }}
+              />
+              <div
+                ref={shimmerSweepRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -skew-x-12 opacity-0"
+                style={{
+                  background:
+                    "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--lavender) 22%, transparent) 50%, transparent 100%)",
+                }}
+              />
 
-        <div
-          ref={gridRef}
-          className="grid h-full w-full overflow-hidden rounded-xl"
-          style={{
-            gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-            gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
-            gap: "10px",
-          }}
-        >
-          {steps.map((step, index) => (
-            <ScratchCardPiece
-              key={step.id}
-              stepId={step.id}
-              index={index}
-              totalPieces={steps.length}
-              columns={cols}
-              rows={rows}
-              label={step.label}
-              imageSrc={imageSrc}
-              className="scratch-piece-tile h-full w-full"
-            />
-          ))}
+              <div
+                ref={gridRef}
+                className="grid h-full w-full overflow-hidden rounded-xl"
+                style={{
+                  gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+                  gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+                  gap: "10px",
+                }}
+              >
+                {steps.map((step, index) => (
+                  <ScratchCardPiece
+                    key={step.id}
+                    stepId={step.id}
+                    index={index}
+                    totalPieces={steps.length}
+                    columns={cols}
+                    rows={rows}
+                    label={step.label}
+                    imageSrc={imageSrc}
+                    className="scratch-piece-tile h-full w-full"
+                  />
+                ))}
+              </div>
+            </div>
         </div>
       </div>
     </div>

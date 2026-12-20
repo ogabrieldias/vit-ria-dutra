@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type TouchEvent as ReactTouchEvent,
 } from "react";
 import gsap from "gsap";
@@ -14,6 +15,7 @@ import { Lock, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useScratchProgress } from "@/context/ScratchProgressContext";
 import { PALETTE, withAlpha } from "@/config/palette";
+import { ScratchFlakes, type ScratchFlakesHandle } from "@/components/scratch-flakes";
 import {
   playFinalReveal,
   playScratchTick,
@@ -44,6 +46,21 @@ export type ScratchCardPieceProps = {
 
 type Point = { x: number; y: number; time: number };
 
+/** Mistura duas cores #RRGGBB (t de 0 a 1) e devolve rgb(). */
+function mixHex(a: string, b: string, t: number): string {
+  const pa = Number.parseInt(a.slice(1), 16);
+  const pb = Number.parseInt(b.slice(1), 16);
+  const ch = (shift: number) =>
+    Math.round(((pa >> shift) & 255) * (1 - t) + ((pb >> shift) & 255) * t);
+  return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`;
+}
+
+/**
+ * Película metálica lavanda: base em degradê, escovado fino, guilhochê
+ * (rosácea gravada), moldura impressa, faixa de brilho e grão.
+ * Toda a pintura é sobreposta a uma base opaca, então o canal alfa continua
+ * em 255 e a contagem de área raspada não muda.
+ */
 function drawMetallicSurface(
   ctx: CanvasRenderingContext2D,
   width: number,
@@ -52,40 +69,77 @@ function drawMetallicSurface(
   ctx.save();
   ctx.globalCompositeOperation = "source-over";
 
-  // Violet-lavender brushed metallic foil gradient
-  const baseGrad = ctx.createLinearGradient(0, 0, width, height);
-  baseGrad.addColorStop(0, PALETTE.plum);
-  baseGrad.addColorStop(0.28, PALETTE.orchid);
-  baseGrad.addColorStop(0.54, PALETTE.violet);
-  baseGrad.addColorStop(0.78, PALETTE.lavender);
-  baseGrad.addColorStop(1, PALETTE.plum);
-  ctx.fillStyle = baseGrad;
+  // 1. Base: folha de alumínio em violeta e lavanda
+  const base = ctx.createLinearGradient(0, 0, width, height);
+  base.addColorStop(0, mixHex(PALETTE.plum, PALETTE.violet, 0.55));
+  base.addColorStop(0.24, PALETTE.violet);
+  base.addColorStop(0.46, mixHex(PALETTE.orchid, PALETTE.lavender, 0.3));
+  base.addColorStop(0.62, PALETTE.orchid);
+  base.addColorStop(0.84, mixHex(PALETTE.violet, PALETTE.plum, 0.45));
+  base.addColorStop(1, PALETTE.plum);
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle soft specular sheen
-  const sheen = ctx.createRadialGradient(
-    width * 0.28,
-    height * 0.24,
-    width * 0.04,
-    width * 0.45,
-    height * 0.45,
-    Math.max(width, height) * 0.85,
-  );
-  sheen.addColorStop(0, withAlpha(PALETTE.mist, 0.32));
-  sheen.addColorStop(0.5, withAlpha(PALETTE.lavender, 0.08));
-  sheen.addColorStop(1, withAlpha(PALETTE.deep, 0.28));
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, width, height);
+  // 2. Escovado: filetes horizontais de brilho irregular (determinístico)
+  for (let y = 0; y < height; y += 1.5) {
+    const n = Math.abs(Math.sin(y * 12.9898) * 43758.5453) % 1;
+    ctx.fillStyle =
+      n > 0.5 ? withAlpha(PALETTE.mist, n * 0.035) : withAlpha(PALETTE.deep, (1 - n) * 0.04);
+    ctx.fillRect(0, y, width, 1);
+  }
 
-  // Delicate diagonal foil texture lines
-  ctx.strokeStyle = withAlpha(PALETTE.mist, 0.08);
-  ctx.lineWidth = 1;
-  const step = 12;
-  for (let offset = -height; offset < width + height; offset += step) {
+  // 3. Guilhochê: rosácea fina gravada no centro
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = Math.min(width, height) * 0.44;
+  ctx.lineWidth = 0.7;
+  ctx.strokeStyle = withAlpha(PALETTE.mist, 0.1);
+  for (let k = 0; k < 24; k++) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate((k * Math.PI) / 24);
     ctx.beginPath();
-    ctx.moveTo(offset, 0);
-    ctx.lineTo(offset + height * 0.6, height);
+    ctx.ellipse(0, 0, radius, radius * 0.34, 0, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.restore();
+  }
+  ctx.strokeStyle = withAlpha(PALETTE.deep, 0.16);
+  for (const r of [radius * 0.26, radius * 0.5]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 4. Moldura impressa
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = withAlpha(PALETTE.mist, 0.3);
+  ctx.strokeRect(8.5, 8.5, width - 17, height - 17);
+  ctx.strokeStyle = withAlpha(PALETTE.mist, 0.12);
+  ctx.strokeRect(12.5, 12.5, width - 25, height - 25);
+
+  // 5. Faixa de brilho diagonal e vinheta suave
+  const band = ctx.createLinearGradient(0, 0, width, height);
+  band.addColorStop(0.32, withAlpha(PALETTE.mist, 0));
+  band.addColorStop(0.45, withAlpha(PALETTE.mist, 0.26));
+  band.addColorStop(0.52, withAlpha(PALETTE.mist, 0.08));
+  band.addColorStop(0.62, withAlpha(PALETTE.mist, 0));
+  ctx.fillStyle = band;
+  ctx.fillRect(0, 0, width, height);
+
+  const vignette = ctx.createRadialGradient(cx, cy, Math.min(width, height) * 0.25, cx, cy, Math.max(width, height) * 0.75);
+  vignette.addColorStop(0, withAlpha(PALETTE.deep, 0));
+  vignette.addColorStop(1, withAlpha(PALETTE.deep, 0.34));
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, width, height);
+
+  // 6. Grão fino
+  const specks = Math.floor((width * height) / 45);
+  for (let i = 0; i < specks; i++) {
+    const light = Math.random() > 0.45;
+    ctx.fillStyle = light
+      ? withAlpha(PALETTE.mist, 0.05 + Math.random() * 0.09)
+      : withAlpha(PALETTE.deep, 0.05 + Math.random() * 0.08);
+    ctx.fillRect(Math.random() * width, Math.random() * height, 1, 1);
   }
 
   ctx.restore();
@@ -127,6 +181,8 @@ export function ScratchCardPiece({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+  const flakesRef = useRef<ScratchFlakesHandle>(null);
   const isDrawingRef = useRef(false);
   const lastPointRef = useRef<Point | null>(null);
   const lastCheckAtRef = useRef(0);
@@ -300,6 +356,7 @@ export function ScratchCardPiece({
       }
 
       const prev = lastPointRef.current;
+      let flakeSpeed = 0.45;
       const brushRadius = Math.max(18, Math.min(rect.width, rect.height) * 0.12);
 
       ctx.save();
@@ -317,6 +374,7 @@ export function ScratchCardPiece({
         const dt = Math.max(1, now - prev.time);
         const dist = Math.hypot(x - prev.x, y - prev.y);
         const velocity = Math.min(1, dist / (dt * 1.4));
+        flakeSpeed = velocity;
         if (dist > 2) {
           playScratchTick(velocity);
         }
@@ -328,6 +386,7 @@ export function ScratchCardPiece({
       }
 
       ctx.restore();
+      flakesRef.current?.emit(x, y, flakeSpeed);
       lastPointRef.current = { x, y, time: now };
       checkScratchedProgress();
     },
@@ -338,6 +397,21 @@ export function ScratchCardPiece({
       checkScratchedProgress,
     ],
   );
+
+  /** Luz suave que acompanha o ponteiro sobre a película (puramente visual). */
+  const moveLight = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const light = lightRef.current;
+    const canvas = canvasRef.current;
+    if (!light || !canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    light.style.setProperty("--lx", `${event.clientX - rect.left}px`);
+    light.style.setProperty("--ly", `${event.clientY - rect.top}px`);
+    light.style.opacity = "1";
+  };
+
+  const hideLight = () => {
+    if (lightRef.current) lightRef.current.style.opacity = "0";
+  };
 
   const handleMouseDown = (event: ReactMouseEvent<HTMLCanvasElement>) => {
     if (!isUnlocked || isCompleted || hasTriggeredCompleteRef.current) return;
@@ -439,10 +513,55 @@ export function ScratchCardPiece({
             onTouchMove={handleTouchMove}
             onTouchEnd={endScratch}
             onTouchCancel={endScratch}
+            onPointerMove={moveLight}
+            onPointerLeave={hideLight}
+            onPointerUp={(event) => {
+              if (event.pointerType !== "mouse") hideLight();
+            }}
+            onPointerCancel={hideLight}
             aria-label={`${stepLabel}: raspe para revelar esta parte`}
             className="block h-full w-full cursor-crosshair touch-none"
             style={{ touchAction: "none", willChange: "transform, opacity" }}
           />
+
+          <div
+            ref={lightRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-0 mix-blend-soft-light transition-opacity duration-300"
+            style={{
+              background:
+                "radial-gradient(circle 120px at var(--lx, 50%) var(--ly, 50%), color-mix(in srgb, var(--mist) 60%, transparent), transparent 70%)",
+            }}
+          />
+
+          {!hasStartedScratching && !reduceMotion && (
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-mist/30 to-transparent"
+              style={{ skewX: -12 }}
+              initial={{ x: "-160%" }}
+              animate={{ x: ["-160%", "420%"] }}
+              transition={{
+                duration: 1.5,
+                ease: "easeInOut",
+                repeat: Infinity,
+                repeatDelay: 4.2,
+                delay: 0.8 + index * 0.35,
+              }}
+            />
+          )}
+
+          <ScratchFlakes
+            ref={flakesRef}
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          />
+
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-2.5 left-3 font-mono text-[0.65rem] tracking-[0.14em] text-mist/75"
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
 
           <AnimatePresence>
             {!hasStartedScratching && (
@@ -475,21 +594,48 @@ export function ScratchCardPiece({
             animate={{ opacity: 1, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.28, ease: EASE_OUT }}
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-deep/82 px-3 text-center backdrop-blur-md"
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-2 text-center sm:gap-2 sm:px-3"
+            style={{
+              background:
+                "linear-gradient(155deg, color-mix(in srgb, var(--plum) 62%, var(--deep)), var(--deep) 88%)",
+            }}
           >
+            {/* trama de papel de presente */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 opacity-70"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--lavender) 6%, transparent) 7px 8px)",
+              }}
+            />
+            <span aria-hidden="true" className="absolute inset-[7px] rounded-[0.6rem] border border-lavender/12" />
+            <span
+              aria-hidden="true"
+              className="absolute top-2.5 left-3 font-mono text-[0.65rem] tracking-[0.14em] text-mist/45"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+
+            {/* selo */}
             <motion.span
               initial={reduceMotion ? false : { scale: 0.92 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", duration: 0.4, bounce: 0 }}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-lavender/20 bg-plum/25 text-muted"
+              className="relative inline-flex h-9 w-9 items-center sm:h-11 sm:w-11 justify-center rounded-full border border-lavender/35 text-mist shadow-[inset_0_1px_0_color-mix(in_srgb,var(--mist)_30%,transparent),0_6px_14px_color-mix(in_srgb,var(--deep)_55%,transparent)]"
+              style={{
+                background:
+                  "radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--orchid) 70%, var(--mist)), var(--violet) 55%, var(--plum))",
+              }}
               aria-hidden="true"
             >
-              <Lock size={16} strokeWidth={1.35} />
+              <span className="absolute inset-[4px] rounded-full border border-mist/25" />
+              <Lock size={14} strokeWidth={1.5} />
             </motion.span>
-            <span className="font-mono text-[0.64rem] uppercase tracking-[0.15em] text-lavender">
+            <span className="relative font-mono text-[0.64rem] uppercase tracking-[0.15em] text-lavender">
               Bloqueado
             </span>
-            <span className="text-[0.7rem] leading-snug text-muted/80">
+            <span className="relative text-[0.62rem] leading-snug whitespace-nowrap text-muted/80 sm:text-[0.7rem]">
               Aguardando próxima etapa
             </span>
           </motion.div>
