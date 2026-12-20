@@ -91,22 +91,22 @@ export function DevocionalBookSection() {
             </h1>
           </header>
 
-          <article className="apple-glass devocional-book-card relative overflow-hidden rounded-2xl border border-[#9671F6]/30 px-6 py-8 sm:px-10 sm:py-10">
+          <article className="apple-glass devocional-book-card relative overflow-hidden rounded-2xl border border-orchid/30 px-6 py-8 sm:px-10 sm:py-10">
             <div className="devocional-book-card__glow" aria-hidden="true" />
 
             <div className="relative z-10 flex flex-col items-center text-center">
               <span
-                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#BCA6FF]/30 bg-[#4B2E83]/35 text-[#DDD0FF]"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-lavender/30 bg-plum/35 text-muted"
                 aria-hidden="true"
               >
                 <BookOpen size={20} strokeWidth={1.25} />
               </span>
 
-              <p className="mt-5 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-[#BCA6FF]">
+              <p className="mt-5 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-lavender">
                 Dedicatória do Livro
               </p>
 
-              <div className="mt-3 max-w-[44ch] space-y-3 font-sans text-[clamp(0.95rem,1.25vw,1.06rem)] leading-[1.82] text-[#F5F2FF]/90">
+              <div className="mt-3 max-w-[44ch] space-y-3 font-sans text-[clamp(0.95rem,1.25vw,1.06rem)] leading-[1.82] text-mist/90">
                 {devocionalBook.dedication.split(/\n\s*\n/).map((paragraph, idx) => (
                   <p key={idx} className="whitespace-pre-line">
                     {paragraph}
@@ -126,9 +126,9 @@ export function DevocionalBookSection() {
                   aria-controls="devocional-bookmark-note"
                   whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                   transition={{ type: "spring", duration: 0.35, bounce: 0 }}
-                  className={`inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[inset_0_1px_0_rgba(245,242,255,0.08)] transition-colors duration-200 cursor-pointer ${isMarked
-                    ? "border-[#9671F6]/60 bg-[#6C44D9]/30 text-[#F5F2FF]"
-                    : "border-[#BCA6FF]/20 bg-[#4B2E83]/25 text-[#DDD0FF] hover:border-[#9671F6]/45 hover:text-[#F5F2FF]"
+                  className={`inline-flex min-h-[44px] items-center justify-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium shadow-[inset_0_1px_0_color-mix(in_srgb,var(--mist)_8%,transparent)] transition-colors duration-200 cursor-pointer ${isMarked
+                    ? "border-orchid/60 bg-violet/30 text-mist"
+                    : "border-lavender/20 bg-plum/25 text-muted hover:border-orchid/45 hover:text-mist"
                     }`}
                 >
                   <AnimatePresence mode="wait" initial={false}>
@@ -176,12 +176,12 @@ export function DevocionalBookSection() {
                           : { opacity: 0, y: -6 }
                       }
                       transition={{ duration: 0.32, ease: EASE_OUT }}
-                      className="mt-5 w-full rounded-xl border border-[#9671F6]/30 bg-[#08060f]/75 px-5 py-4 text-center"
+                      className="mt-5 w-full rounded-xl border border-orchid/30 bg-deep/75 px-5 py-4 text-center"
                     >
-                      <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#BCA6FF]">
+                      <p className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-lavender">
                         Propósito • {SITE_CONFIG.coupleNames}
                       </p>
-                      <p className="mt-2.5 font-serif text-[clamp(1.12rem,2vw,1.35rem)] leading-[1.55] text-[#DDD0FF] text-pretty">
+                      <p className="mt-2.5 font-serif text-[clamp(1.12rem,2vw,1.35rem)] leading-[1.55] text-muted text-pretty">
                         “{devocionalBook.prayerOrNote}”
                       </p>
                     </motion.div>

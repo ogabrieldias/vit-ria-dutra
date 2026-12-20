@@ -7,6 +7,7 @@ import { RotateCcw, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { ScratchCardPiece, IMAGE_SRC } from "@/components/ScratchCardPiece";
 import { useScratchProgress } from "@/context/ScratchProgressContext";
+import { PALETTE, withAlpha } from "@/config/palette";
 import { initScratchAudio, isMuted, toggleMuted } from "@/utils/scratchSound";
 
 gsap.registerPlugin(useGSAP);
@@ -103,8 +104,8 @@ export function ScratchPuzzleBoard({
         tl.to(
           frame,
           {
-            borderColor: "rgba(150, 113, 246, 0.55)",
-            boxShadow: "0 28px 80px -16px rgba(108, 68, 217, 0.34)",
+            borderColor: withAlpha(PALETTE.orchid, 0.55),
+            boxShadow: `0 28px 80px -16px ${withAlpha(PALETTE.violet, 0.34)}`,
             scale: reduceMotion ? 1 : 1.012,
             duration: reduceMotion ? 0.2 : 0.6,
             ease: "power2.out",
@@ -188,7 +189,7 @@ export function ScratchPuzzleBoard({
       className={`w-full max-w-2xl mx-auto flex flex-col gap-4 ${className}`.trim()}
     >
       {/* Discreet Status & Controls Bar */}
-      <div className="apple-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BCA6FF]/18 px-4 py-2.5">
+      <div className="apple-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border border-lavender/18 px-4 py-2.5">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex items-center gap-1.5" aria-label="Progresso das etapas">
             {steps.map((step) => {
@@ -205,10 +206,10 @@ export function ScratchPuzzleBoard({
                   transition={{ duration: 0.28, ease: EASE_OUT }}
                   className={`h-1.5 rounded-full ${
                     step.completed
-                      ? "bg-[#6C44D9]"
+                      ? "bg-violet"
                       : isReadyToScratch
-                        ? "bg-[#BCA6FF]"
-                        : "bg-[#DDD0FF]/30"
+                        ? "bg-lavender"
+                        : "bg-muted/30"
                   }`}
                   title={
                     step.unlocked
@@ -220,9 +221,9 @@ export function ScratchPuzzleBoard({
             })}
           </div>
 
-          <span className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#DDD0FF] tabular-nums">
+          <span className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted tabular-nums">
             {isAllCompleted ? (
-              <span className="inline-flex items-center gap-1 text-[#BCA6FF]">
+              <span className="inline-flex items-center gap-1 text-lavender">
                 <Sparkles size={12} strokeWidth={1.6} aria-hidden="true" />
                 Completa
               </span>
@@ -240,7 +241,7 @@ export function ScratchPuzzleBoard({
             transition={{ type: "spring", duration: 0.3, bounce: 0 }}
             aria-pressed={muted}
             aria-label={muted ? "Ativar som da raspadinha" : "Silenciar som da raspadinha"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#BCA6FF]/20 bg-[#4B2E83]/20 text-[#DDD0FF] transition-colors hover:border-[#9671F6]/50 hover:text-[#F5F2FF] cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-lavender/20 bg-plum/20 text-muted transition-colors hover:border-orchid/50 hover:text-mist cursor-pointer"
           >
             {muted ? (
               <VolumeX size={14} strokeWidth={1.6} aria-hidden="true" />
@@ -263,8 +264,8 @@ export function ScratchPuzzleBoard({
             title="Reiniciar raspadinha"
             className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-[0.1em] transition-colors disabled:opacity-40 cursor-pointer ${
               confirmingReset
-                ? "border-[#9671F6]/60 bg-[#6C44D9]/30 text-[#F5F2FF]"
-                : "border-[#BCA6FF]/20 bg-[#4B2E83]/20 text-[#DDD0FF] hover:border-[#9671F6]/50 hover:text-[#F5F2FF]"
+                ? "border-orchid/60 bg-violet/30 text-mist"
+                : "border-lavender/20 bg-plum/20 text-muted hover:border-orchid/50 hover:text-mist"
             }`}
           >
             <RotateCcw size={12} strokeWidth={1.6} aria-hidden="true" />
@@ -276,7 +277,7 @@ export function ScratchPuzzleBoard({
       {/* Puzzle Frame & Responsive Grid */}
       <div
         ref={frameRef}
-        className={`relative overflow-hidden rounded-2xl border border-[#BCA6FF]/15 bg-[#08060f] p-2 sm:p-2.5 shadow-[0_24px_70px_-18px_rgba(8,6,15,0.8),inset_0_1px_0_rgba(245,242,255,0.06)] ${aspectClassName}`.trim()}
+        className={`relative overflow-hidden rounded-2xl border border-lavender/15 bg-deep p-2 sm:p-2.5 shadow-[0_24px_70px_-18px_color-mix(in_srgb,var(--deep)_80%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--mist)_6%,transparent)] ${aspectClassName}`.trim()}
         style={{ willChange: "transform" }}
       >
         <div
@@ -284,7 +285,7 @@ export function ScratchPuzzleBoard({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 z-10 rounded-2xl opacity-0"
           style={{
-            boxShadow: "inset 0 0 42px rgba(150, 113, 246, 0.22)",
+            boxShadow: "inset 0 0 42px color-mix(in srgb, var(--orchid) 22%, transparent)",
           }}
         />
         <div
@@ -293,7 +294,7 @@ export function ScratchPuzzleBoard({
           className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 -skew-x-12 opacity-0"
           style={{
             background:
-              "linear-gradient(90deg, transparent 0%, rgba(188, 166, 255, 0.22) 50%, transparent 100%)",
+              "linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--lavender) 22%, transparent) 50%, transparent 100%)",
           }}
         />
 

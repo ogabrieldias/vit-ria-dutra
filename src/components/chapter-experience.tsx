@@ -107,13 +107,13 @@ export function ChapterExperience() {
         <a
           href="#raspadinha"
           onClick={() => openChapterScratch(activeChapter)}
-          className="apple-glass group fixed top-4 left-4 z-30 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#BCA6FF]/22 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#DDD0FF] transition-[border-color,color,transform] duration-200 hover:border-[#9671F6]/55 hover:text-[#F5F2FF] active:scale-[0.97]"
+          className="apple-glass group fixed top-4 left-4 z-30 inline-flex min-h-[42px] items-center gap-2 rounded-full border border-lavender/22 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted transition-[border-color,color,transform] duration-200 hover:border-orchid/55 hover:text-mist active:scale-[0.97]"
         >
           <ArrowLeft
             size={13}
             strokeWidth={1.7}
             aria-hidden="true"
-            className="text-[#BCA6FF] transition-transform duration-200 group-hover:-translate-x-0.5"
+            className="text-lavender transition-transform duration-200 group-hover:-translate-x-0.5"
           />
           <span>Raspadinha</span>
         </a>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { SITE_CONFIG } from "@/config/proposal";
+import { PALETTE } from "@/config/palette";
 
 /**
  * Caminho do certificado HTML localizado em public/certified/.
@@ -56,8 +57,8 @@ function drawStrokesOnContext(
   ctx.clearRect(0, 0, width, height);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "#1d1433";
-  ctx.fillStyle = "#1d1433";
+  ctx.strokeStyle = PALETTE.night;
+  ctx.fillStyle = PALETTE.night;
 
   for (const stroke of strokes) {
     const pts = stroke.points;
@@ -336,7 +337,7 @@ export function AllianceCertificate() {
           </header>
 
           {/* Controls Bar */}
-          <div className="apple-glass flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#BCA6FF]/18 px-3.5 py-2.5">
+          <div className="apple-glass flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-lavender/18 px-3.5 py-2.5">
             {/* Mode Toggle: Pen vs Pan */}
             <div className="flex items-center gap-1.5">
               <button
@@ -345,8 +346,8 @@ export function AllianceCertificate() {
                 aria-pressed={mode === "pen"}
                 className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                   mode === "pen"
-                    ? "border-[#9671F6]/60 bg-[#6C44D9]/35 text-[#F5F2FF]"
-                    : "border-[#BCA6FF]/15 bg-[#4B2E83]/20 text-[#DDD0FF] hover:text-[#F5F2FF]"
+                    ? "border-orchid/60 bg-violet/35 text-mist"
+                    : "border-lavender/15 bg-plum/20 text-muted hover:text-mist"
                 }`}
               >
                 <PenTool size={13} strokeWidth={1.6} aria-hidden="true" />
@@ -358,8 +359,8 @@ export function AllianceCertificate() {
                 aria-pressed={mode === "pan"}
                 className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full border px-3.5 font-mono text-[0.62rem] uppercase tracking-[0.12em] transition-colors cursor-pointer ${
                   mode === "pan"
-                    ? "border-[#9671F6]/60 bg-[#6C44D9]/35 text-[#F5F2FF]"
-                    : "border-[#BCA6FF]/15 bg-[#4B2E83]/20 text-[#DDD0FF] hover:text-[#F5F2FF]"
+                    ? "border-orchid/60 bg-violet/35 text-mist"
+                    : "border-lavender/15 bg-plum/20 text-muted hover:text-mist"
                 }`}
               >
                 <Hand size={13} strokeWidth={1.6} aria-hidden="true" />
@@ -374,7 +375,7 @@ export function AllianceCertificate() {
                 onClick={() => applyZoom(zoom - 0.35)}
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Diminuir zoom"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#BCA6FF]/15 bg-[#4B2E83]/20 text-[#DDD0FF] transition-colors hover:border-[#9671F6]/45 hover:text-[#F5F2FF] active:scale-[0.95] disabled:opacity-35 cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-lavender/15 bg-plum/20 text-muted transition-colors hover:border-orchid/45 hover:text-mist active:scale-[0.95] disabled:opacity-35 cursor-pointer"
               >
                 <ZoomOut size={15} />
               </button>
@@ -382,7 +383,7 @@ export function AllianceCertificate() {
                 type="button"
                 onClick={() => applyZoom(zoom > 1 ? 1 : 1.75)}
                 title={zoom > 1 ? "Voltar a 100%" : "Ampliar para 175%"}
-                className="min-h-[40px] min-w-[3.4rem] rounded-full px-2 text-center font-mono text-[0.66rem] text-[#BCA6FF] tabular-nums transition-colors hover:bg-[#4B2E83]/25 cursor-pointer"
+                className="min-h-[40px] min-w-[3.4rem] rounded-full px-2 text-center font-mono text-[0.66rem] text-lavender tabular-nums transition-colors hover:bg-plum/25 cursor-pointer"
               >
                 {Math.round(zoom * 100)}%
               </button>
@@ -391,7 +392,7 @@ export function AllianceCertificate() {
                 onClick={() => applyZoom(zoom + 0.35)}
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Ampliar zoom"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#BCA6FF]/15 bg-[#4B2E83]/20 text-[#DDD0FF] transition-colors hover:border-[#9671F6]/45 hover:text-[#F5F2FF] active:scale-[0.95] disabled:opacity-35 cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-lavender/15 bg-plum/20 text-muted transition-colors hover:border-orchid/45 hover:text-mist active:scale-[0.95] disabled:opacity-35 cursor-pointer"
               >
                 <ZoomIn size={15} />
               </button>
@@ -400,7 +401,7 @@ export function AllianceCertificate() {
                   type="button"
                   onClick={resetView}
                   aria-label="Resetar zoom"
-                  className="inline-flex h-10 items-center gap-1 rounded-full border border-[#BCA6FF]/15 bg-[#4B2E83]/20 px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-[#DDD0FF] hover:text-[#F5F2FF] cursor-pointer"
+                  className="inline-flex h-10 items-center gap-1 rounded-full border border-lavender/15 bg-plum/20 px-3 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted hover:text-mist cursor-pointer"
                 >
                   <RotateCcw size={12} />
                   <span className="hidden sm:inline">100%</span>
@@ -415,7 +416,7 @@ export function AllianceCertificate() {
                 onClick={handleUndo}
                 disabled={strokeCount === 0}
                 aria-label="Desfazer último traço"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#BCA6FF]/15 bg-[#4B2E83]/20 text-[#DDD0FF] transition-colors hover:border-[#9671F6]/45 hover:text-[#F5F2FF] active:scale-[0.95] disabled:opacity-35 cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-lavender/15 bg-plum/20 text-muted transition-colors hover:border-orchid/45 hover:text-mist active:scale-[0.95] disabled:opacity-35 cursor-pointer"
               >
                 <Undo2 size={15} />
               </button>
@@ -424,7 +425,7 @@ export function AllianceCertificate() {
                 onClick={handleClear}
                 disabled={strokeCount === 0}
                 aria-label="Limpar assinatura"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#BCA6FF]/15 bg-[#4B2E83]/20 text-[#DDD0FF] transition-colors hover:border-[#9671F6]/45 hover:text-[#F5F2FF] active:scale-[0.95] disabled:opacity-35 cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-lavender/15 bg-plum/20 text-muted transition-colors hover:border-orchid/45 hover:text-mist active:scale-[0.95] disabled:opacity-35 cursor-pointer"
               >
                 <Trash2 size={15} />
               </button>
@@ -432,7 +433,7 @@ export function AllianceCertificate() {
                 type="button"
                 onClick={handleDownloadSignature}
                 disabled={strokeCount === 0}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#9671F6]/50 bg-[#6C44D9]/30 px-3.5 py-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-[#F5F2FF] transition-colors hover:bg-[#6C44D9]/45 active:scale-[0.97] disabled:opacity-40 cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-orchid/50 bg-violet/30 px-3.5 py-2 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-mist transition-colors hover:bg-violet/45 active:scale-[0.97] disabled:opacity-40 cursor-pointer"
               >
                 <Download size={13} strokeWidth={1.6} aria-hidden="true" />
                 <span>Salvar traço</span>
@@ -447,19 +448,19 @@ export function AllianceCertificate() {
             onPointerMove={handleStagePointerMove}
             onPointerUp={handleStagePointerUp}
             onPointerCancel={handleStagePointerUp}
-            className="relative w-full aspect-[297/210] overflow-hidden rounded-2xl border border-[#9671F6]/35 bg-[#08060f] shadow-[0_24px_70px_-16px_rgba(8,6,15,0.85),inset_0_1px_0_rgba(245,242,255,0.08)] select-none"
+            className="relative w-full aspect-[297/210] overflow-hidden rounded-2xl border border-orchid/35 bg-deep shadow-[0_24px_70px_-16px_color-mix(in_srgb,var(--deep)_85%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--mist)_8%,transparent)] select-none"
             style={{
               touchAction: mode === "pen" || zoom > 1 ? "none" : "pan-y",
               overscrollBehavior: "none",
             }}
           >
             {!frameLoaded && (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#08060f]">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-deep">
                 <span
                   aria-hidden="true"
-                  className="h-7 w-7 rounded-full border border-[#BCA6FF]/30 border-t-[#9671F6] animate-spin"
+                  className="h-7 w-7 rounded-full border border-lavender/30 border-t-orchid animate-spin"
                 />
-                <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#DDD0FF]">
+                <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted">
                   Carregando certificado...
                 </span>
               </div>
@@ -506,7 +507,7 @@ export function AllianceCertificate() {
           {exportNote && (
             <p
               role="status"
-              className="text-center font-mono text-[0.65rem] text-[#BCA6FF]"
+              className="text-center font-mono text-[0.65rem] text-lavender"
             >
               {exportNote}
             </p>

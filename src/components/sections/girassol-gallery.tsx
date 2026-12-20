@@ -28,7 +28,7 @@ export function GirassolGallery() {
           <h2 id="gallery-title" className="display-title gallery-title">{gallery.title}</h2>
           <p className="body-copy gallery-description">{gallery.description}</p>
           <AudioPlayer music={gallery.music} compact delay={0.16} className="gallery-music" />
-          <p className="mt-4 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#BCA6FF]/85">
+          <p className="mt-4 font-mono text-[0.6rem] uppercase tracking-[0.14em] text-lavender/85">
             Toque em uma fotografia para destacar
           </p>
         </motion.header>

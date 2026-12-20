@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { ScratchProgressProvider } from "@/context/ScratchProgressContext";
 import { SITE_CONFIG } from "@/config/proposal";
+import { PALETTE } from "@/config/palette";
 import "./globals.css";
 
 const geist = Geist({
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08060F",
+  themeColor: PALETTE.night,
   width: "device-width",
   initialScale: 1,
 };

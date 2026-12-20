@@ -122,13 +122,13 @@ export default function Home() {
     : null;
 
   return (
-    <main className="relative min-h-[100dvh] overflow-x-clip bg-[#08060f] px-4 pt-20 pb-14 sm:px-10 sm:pt-24 sm:pb-16">
+    <main className="relative min-h-[100dvh] overflow-x-clip bg-night px-4 pt-20 pb-14 sm:px-10 sm:pt-24 sm:pb-16">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse at 50% 12%, rgba(75, 46, 131, 0.34), transparent 52%), radial-gradient(ellipse at 85% 82%, rgba(108, 68, 217, 0.14), transparent 44%)",
+            "radial-gradient(ellipse at 50% 12%, color-mix(in srgb, var(--plum) 34%, transparent), transparent 52%), radial-gradient(ellipse at 85% 82%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 44%)",
         }}
       />
       <div className="grain-overlay" aria-hidden="true" />
@@ -142,7 +142,7 @@ export default function Home() {
           className="text-center"
         >
           <p className="eyebrow inline-flex items-center gap-2 uppercase tracking-[0.2em]">
-            <Sparkles size={13} strokeWidth={1.6} aria-hidden="true" className="text-[#9671F6]" />
+            <Sparkles size={13} strokeWidth={1.6} aria-hidden="true" className="text-orchid" />
             {SITE_CONFIG.coupleNames} • Surpresa Progressiva
           </p>
           <h1 className="display-title mt-4 text-[clamp(2.2rem,6.5vw,4.5rem)] leading-[1.02] tracking-[-0.03em] text-balance">
@@ -172,15 +172,15 @@ export default function Home() {
           >
             <Link
               href="/#poemas"
-              className="apple-glass group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#BCA6FF]/22 px-4.5 py-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-[#DDD0FF] transition-[border-color,color,transform] duration-200 hover:border-[#9671F6]/55 hover:text-[#F5F2FF] active:scale-[0.97]"
+              className="apple-glass group inline-flex min-h-[44px] items-center gap-2 rounded-full border border-lavender/22 px-4.5 py-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-muted transition-[border-color,color,transform] duration-200 hover:border-orchid/55 hover:text-mist active:scale-[0.97]"
             >
-              <Feather size={13} strokeWidth={1.6} aria-hidden="true" className="text-[#BCA6FF]" />
+              <Feather size={13} strokeWidth={1.6} aria-hidden="true" className="text-lavender" />
               <span>Coletânea de Poemas</span>
               <ArrowUpRight
                 size={13}
                 strokeWidth={1.6}
                 aria-hidden="true"
-                className="text-[#BCA6FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F2FF]"
+                className="text-lavender transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-mist"
               />
             </Link>
           </motion.div>
@@ -189,7 +189,7 @@ export default function Home() {
         {originRoute && (
           <motion.section
             aria-labelledby="gift-routes-title"
-            className="border-t border-[#BCA6FF]/15 pt-8"
+            className="border-t border-lavender/15 pt-8"
             initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: reduceMotion ? 0 : 0.16, ease: EASE_OUT }}
@@ -198,12 +198,12 @@ export default function Home() {
               <div className="flex items-center justify-between gap-2">
                 <h2
                   id="gift-routes-title"
-                  className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-[#BCA6FF]"
+                  className="inline-flex items-center gap-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-lavender"
                 >
-                  <Gift size={14} strokeWidth={1.5} aria-hidden="true" className="text-[#9671F6]" />
+                  <Gift size={14} strokeWidth={1.5} aria-hidden="true" className="text-orchid" />
                   Capítulo do Presente (NFC)
                 </h2>
-                <span className="text-xs text-[#DDD0FF]/80">
+                <span className="text-xs text-muted/80">
                   Voltar à leitura
                 </span>
               </div>
@@ -211,16 +211,16 @@ export default function Home() {
               <nav aria-label="Capítulo atual do presente">
                 <Link
                   href={`/#${originRoute.id}`}
-                  className="apple-glass group flex min-h-[72px] items-center justify-between gap-4 rounded-xl border border-[#BCA6FF]/20 px-5 py-4 transition-[border-color,transform,box-shadow] duration-200 hover:border-[#9671F6]/55 active:scale-[0.985]"
+                  className="apple-glass group flex min-h-[72px] items-center justify-between gap-4 rounded-xl border border-lavender/20 px-5 py-4 transition-[border-color,transform,box-shadow] duration-200 hover:border-orchid/55 active:scale-[0.985]"
                 >
                   <div className="min-w-0">
-                    <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-[#9671F6]">
+                    <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-orchid">
                       Capítulo {originRoute.chapter} • {originRoute.title}
                     </span>
-                    <p className="mt-1 font-serif text-xl text-[#F5F2FF]">
+                    <p className="mt-1 font-serif text-xl text-mist">
                       {originRoute.title}
                     </p>
-                    <p className="truncate text-xs text-[#DDD0FF]">
+                    <p className="truncate text-xs text-muted">
                       {originRoute.subtitle}
                     </p>
                   </div>
@@ -228,7 +228,7 @@ export default function Home() {
                     size={16}
                     strokeWidth={1.5}
                     aria-hidden="true"
-                    className="shrink-0 text-[#BCA6FF] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#F5F2FF]"
+                    className="shrink-0 text-lavender transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-mist"
                   />
                 </Link>
               </nav>

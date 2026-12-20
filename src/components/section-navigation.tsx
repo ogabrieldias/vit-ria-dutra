@@ -132,9 +132,9 @@ export function SectionNavigation({
               aria-label="Desbloquear barra de capítulos"
               whileTap={reduceMotion ? undefined : { scale: 0.96 }}
               transition={{ type: "spring", duration: 0.25, bounce: 0 }}
-              className="apple-glass inline-flex min-h-[42px] items-center gap-2 rounded-full border border-[#BCA6FF]/22 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-[#DDD0FF] transition-colors hover:border-[#9671F6]/55 hover:text-[#F5F2FF] cursor-pointer"
+              className="apple-glass inline-flex min-h-[42px] items-center gap-2 rounded-full border border-lavender/22 px-4 py-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted transition-colors hover:border-orchid/55 hover:text-mist cursor-pointer"
             >
-              <Lock size={12} strokeWidth={1.6} aria-hidden="true" className="text-[#BCA6FF]" />
+              <Lock size={12} strokeWidth={1.6} aria-hidden="true" className="text-lavender" />
               <span>Capítulos</span>
             </motion.button>
           </motion.div>
@@ -149,7 +149,7 @@ export function SectionNavigation({
           >
             <nav
               aria-label="Barra de navegação dos capítulos"
-              className="apple-glass flex items-center gap-1.5 rounded-2xl border border-[#BCA6FF]/25 px-2 py-1.5"
+              className="apple-glass flex items-center gap-1.5 rounded-2xl border border-lavender/25 px-2 py-1.5"
             >
               <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
                 {NAV_ROUTE_ITEMS.map((item) => {
@@ -161,15 +161,15 @@ export function SectionNavigation({
                       aria-current={isActive ? "page" : undefined}
                       className={`relative shrink-0 rounded-xl px-3 py-1.5 transition-colors active:scale-[0.97] ${
                         isActive
-                          ? "text-[#F5F2FF]"
-                          : "text-[#DDD0FF]/85 hover:text-[#F5F2FF]"
+                          ? "text-mist"
+                          : "text-muted/85 hover:text-mist"
                       }`}
                     >
                       {isActive && (
                         <motion.span
                           layoutId="apple-active-nav-pill"
                           transition={{ type: "spring", duration: 0.36, bounce: 0 }}
-                          className="absolute inset-0 rounded-xl border border-[#9671F6]/55 bg-[#6C44D9]/35 shadow-[inset_0_1px_0_rgba(245,242,255,0.16)]"
+                          className="absolute inset-0 rounded-xl border border-orchid/55 bg-violet/35 shadow-[inset_0_1px_0_color-mix(in_srgb,var(--mist)_16%,transparent)]"
                           aria-hidden="true"
                         />
                       )}
@@ -177,7 +177,7 @@ export function SectionNavigation({
                         <span className="text-[0.76rem] font-medium whitespace-nowrap">
                           {item.label}
                         </span>
-                        <span className="font-mono text-[0.54rem] tracking-[0.04em] text-[#BCA6FF]/85 whitespace-nowrap">
+                        <span className="font-mono text-[0.54rem] tracking-[0.04em] text-lavender/85 whitespace-nowrap">
                           {item.hashLabel}
                         </span>
                       </span>
@@ -186,7 +186,7 @@ export function SectionNavigation({
                 })}
               </div>
 
-              <div className="h-6 w-px shrink-0 bg-[#BCA6FF]/15" aria-hidden="true" />
+              <div className="h-6 w-px shrink-0 bg-lavender/15" aria-hidden="true" />
 
               <motion.button
                 type="button"
@@ -195,9 +195,9 @@ export function SectionNavigation({
                 transition={{ type: "spring", duration: 0.25, bounce: 0 }}
                 aria-label="Bloquear barra de capítulos"
                 title="Bloquear navegação"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[#BCA6FF]/20 bg-[#4B2E83]/25 px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-[#DDD0FF] transition-colors hover:border-[#9671F6]/50 hover:text-[#F5F2FF] cursor-pointer"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-lavender/20 bg-plum/25 px-2.5 font-mono text-[0.58rem] uppercase tracking-[0.12em] text-muted transition-colors hover:border-orchid/50 hover:text-mist cursor-pointer"
               >
-                <LockOpen size={12} strokeWidth={1.6} aria-hidden="true" className="text-[#BCA6FF]" />
+                <LockOpen size={12} strokeWidth={1.6} aria-hidden="true" className="text-lavender" />
                 <span className="hidden sm:inline">Bloquear</span>
               </motion.button>
             </nav>
@@ -213,7 +213,7 @@ export function SectionNavigation({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: EASE_OUT }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#08060f]/75 px-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-deep/75 px-4 backdrop-blur-sm"
             role="dialog"
             aria-modal="true"
             aria-labelledby="chapters-auth-title"
@@ -236,10 +236,10 @@ export function SectionNavigation({
               animate={{ opacity: 1, scale: 1, y: 0, x: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 6 }}
               transition={{ type: "spring", duration: 0.34, bounce: shakeKey > 0 ? 0.35 : 0 }}
-              className="apple-glass relative z-10 w-full max-w-xs rounded-2xl border border-[#BCA6FF]/25 p-5 shadow-[0_28px_70px_rgba(8,6,15,0.88)]"
+              className="apple-glass relative z-10 w-full max-w-xs rounded-2xl border border-lavender/25 p-5 shadow-[0_28px_70px_color-mix(in_srgb,var(--deep)_88%,transparent)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-[#BCA6FF]">
+                <span className="inline-flex items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-lavender">
                   <Lock size={12} strokeWidth={1.6} aria-hidden="true" />
                   <span id="chapters-auth-title">Acesso aos Capítulos</span>
                 </span>
@@ -247,7 +247,7 @@ export function SectionNavigation({
                   type="button"
                   onClick={() => setIsPasswordModalOpen(false)}
                   aria-label="Fechar"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#DDD0FF] transition-colors hover:bg-[#4B2E83]/35 hover:text-[#F5F2FF] active:scale-[0.95] cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-plum/35 hover:text-mist active:scale-[0.95] cursor-pointer"
                 >
                   <X size={15} />
                 </button>
@@ -267,7 +267,7 @@ export function SectionNavigation({
                   if (passwordError) setPasswordError(null);
                 }}
                 placeholder="Digite a senha"
-                className="mt-4 w-full rounded-xl border border-[#BCA6FF]/22 bg-[#08060f]/90 px-3.5 py-2.5 text-sm text-[#F5F2FF] placeholder:text-[#DDD0FF]/45 focus:border-[#9671F6] focus:outline-none"
+                className="mt-4 w-full rounded-xl border border-lavender/22 bg-deep/90 px-3.5 py-2.5 text-sm text-mist placeholder:text-muted/45 focus:border-orchid focus:outline-none"
               />
 
               {passwordError && (
@@ -280,14 +280,14 @@ export function SectionNavigation({
                 <button
                   type="button"
                   onClick={() => setIsPasswordModalOpen(false)}
-                  className="min-h-[38px] rounded-full border border-[#BCA6FF]/20 px-3.5 py-1.5 text-xs text-[#DDD0FF] transition-colors hover:text-[#F5F2FF] active:scale-[0.97] cursor-pointer"
+                  className="min-h-[38px] rounded-full border border-lavender/20 px-3.5 py-1.5 text-xs text-muted transition-colors hover:text-mist active:scale-[0.97] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={!passwordInput.trim()}
-                  className="min-h-[38px] rounded-full border border-[#9671F6]/60 bg-[#6C44D9]/40 px-4 py-1.5 text-xs font-medium text-[#F5F2FF] shadow-[inset_0_1px_0_rgba(245,242,255,0.16)] transition-colors hover:bg-[#6C44D9]/55 active:scale-[0.97] disabled:opacity-45 cursor-pointer"
+                  className="min-h-[38px] rounded-full border border-orchid/60 bg-violet/40 px-4 py-1.5 text-xs font-medium text-mist shadow-[inset_0_1px_0_color-mix(in_srgb,var(--mist)_16%,transparent)] transition-colors hover:bg-violet/55 active:scale-[0.97] disabled:opacity-45 cursor-pointer"
                 >
                   Entrar
                 </button>

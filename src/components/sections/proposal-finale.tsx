@@ -393,9 +393,9 @@ export function ProposalFinale() {
             >
               <span
                 aria-hidden="true"
-                className="h-8 w-8 rounded-full border border-[#BCA6FF]/30 border-t-[#9671F6] animate-spin"
+                className="h-8 w-8 rounded-full border border-lavender/30 border-t-orchid animate-spin"
               />
-              <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-[#DDD0FF]">
+              <span className="font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted">
                 Sincronizando registro...
               </span>
             </motion.div>
@@ -535,7 +535,7 @@ export function ProposalFinale() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-deep/75 px-4 backdrop-blur-md"
             role="dialog"
             aria-modal="true"
             aria-labelledby="secret-reset-title"
@@ -546,10 +546,10 @@ export function ProposalFinale() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="w-full max-w-sm rounded-2xl border border-[#BCA6FF]/20 bg-[#120d1d] p-6 shadow-2xl"
+              className="w-full max-w-sm rounded-2xl border border-lavender/20 bg-surface p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-[#BCA6FF]">
+                <span className="inline-flex items-center gap-2 font-mono text-[0.65rem] uppercase tracking-[0.15em] text-lavender">
                   <Lock size={13} strokeWidth={1.6} aria-hidden="true" />
                   <span id="secret-reset-title">Reset Administrativo</span>
                 </span>
@@ -557,7 +557,7 @@ export function ProposalFinale() {
                   type="button"
                   onClick={() => setShowResetModal(false)}
                   aria-label="Fechar"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#DDD0FF] hover:bg-[#4B2E83]/30 hover:text-[#F5F2FF] cursor-pointer"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-plum/30 hover:text-mist cursor-pointer"
                 >
                   <X size={15} />
                 </button>
@@ -569,7 +569,7 @@ export function ProposalFinale() {
                 value={resetSecretInput}
                 onChange={(e) => setResetSecretInput(e.target.value)}
                 placeholder="Digite a chave secreta"
-                className="mt-4 w-full rounded-xl border border-[#BCA6FF]/20 bg-[#08060f] px-3.5 py-2.5 text-sm text-[#F5F2FF] placeholder:text-[#DDD0FF]/45 focus:border-[#9671F6] focus:outline-none"
+                className="mt-4 w-full rounded-xl border border-lavender/20 bg-deep px-3.5 py-2.5 text-sm text-mist placeholder:text-muted/45 focus:border-orchid focus:outline-none"
               />
 
               {resetError && (
@@ -582,14 +582,14 @@ export function ProposalFinale() {
                 <button
                   type="button"
                   onClick={() => setShowResetModal(false)}
-                  className="min-h-[38px] rounded-full border border-[#BCA6FF]/20 px-4 py-1.5 text-xs text-[#DDD0FF] transition-colors hover:text-[#F5F2FF] active:scale-[0.97] cursor-pointer"
+                  className="min-h-[38px] rounded-full border border-lavender/20 px-4 py-1.5 text-xs text-muted transition-colors hover:text-mist active:scale-[0.97] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isResetting || !resetSecretInput.trim()}
-                  className="min-h-[38px] rounded-full border border-[#9671F6]/50 bg-[#6C44D9]/30 px-4 py-1.5 text-xs font-medium text-[#F5F2FF] transition-colors hover:bg-[#6C44D9]/45 active:scale-[0.97] disabled:opacity-45 cursor-pointer"
+                  className="min-h-[38px] rounded-full border border-orchid/50 bg-violet/30 px-4 py-1.5 text-xs font-medium text-mist transition-colors hover:bg-violet/45 active:scale-[0.97] disabled:opacity-45 cursor-pointer"
                 >
                   {isResetting ? "Resetando..." : "Confirmar Reset"}
                 </button>
