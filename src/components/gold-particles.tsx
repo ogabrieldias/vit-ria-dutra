@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { PALETTE } from "@/config/palette";
 
 type Particle = {
   x: number;
@@ -13,7 +14,7 @@ type Particle = {
   color: string;
 };
 
-const colors = ["#D4AF37", "#F2C94C", "#D8BFEA"];
+const colors = [PALETTE.violet, PALETTE.orchid, PALETTE.lavender];
 
 export function GoldParticles({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);

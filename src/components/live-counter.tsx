@@ -51,7 +51,7 @@ export function LiveCounter() {
           </div>
         ))}
       </dl>
-      <p className="counter-caption">Tempo desde que tudo começou</p>
+      <p className="counter-caption">Desde 07 de maio de 2026, às 21h40</p>
       {!isValidStart && <p className="counter-pending">A data inicial será configurada aqui.</p>}
     </div>
   );

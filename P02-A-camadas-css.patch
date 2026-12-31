@@ -1,0 +1,32 @@
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -29,7 +29,8 @@
+   --font-mono: var(--font-numeric);
+ }
+ 
+-* { box-sizing: border-box; }
++/* Camada base: resets de documento. Utilitários Tailwind (layer utilities) têm precedência. */
++@layer base {
+ html {
+   scroll-behavior: smooth;
+   scroll-padding-top: 1.5rem;
+@@ -47,10 +48,13 @@
+   text-rendering: optimizeLegibility;
+ }
+ button, a { -webkit-tap-highlight-color: transparent; }
+-button { font: inherit; }
+ ::selection { background: rgb(108 68 217 / 38%); color: #f5f2ff; }
++}
++
++/* Foco visível: fora de layers de propósito, para nenhum utilitário (ex.: focus:outline-none) removê-lo. */
+ :focus-visible { outline: 2px solid #9671f6; outline-offset: 4px; }
+ 
++@layer components {
+ .skip-link {
+   position: fixed;
+   z-index: 20;
+@@ -532,3 +536,4 @@
+   html { scroll-behavior: auto; }
+   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+ }
++}
